@@ -28,6 +28,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent.resolve()))
 
 import jsonschema
 
+from tools.vcm_org import DEFAULT_ORG_MODEL, analyze_org_topology, validate_org_model
 from tools.vcm_profiles import default_profile, list_profiles, parse_frontmatter, resolve_profile
 
 
@@ -39,6 +40,8 @@ def main():
     parser = argparse.ArgumentParser(description="Enterprise Value Chain Validator")
     parser.add_argument("--profile", default=default_profile(), help="Industry profile")
     parser.add_argument("--profiles-root", default="profiles", help="Path to profiles directory")
+    parser.add_argument("--org-model", default=DEFAULT_ORG_MODEL, help="Active organizational structure archetype (top_down, matrix, hub_spoke, hybrid)")
+    parser.add_argument("--org-models-root", default="org_models", help="Path to organizational structure archetypes directory")
     parser.add_argument("--output-dir", default="index", help="Base output directory path")
     parser.add_argument("--list-profiles", action="store_true", help="List available profiles and exit")
     args = parser.parse_args()
@@ -48,6 +51,9 @@ def main():
     profiles_root = pathlib.Path(args.profiles_root)
     if not profiles_root.is_absolute():
         profiles_root = root / profiles_root
+    org_models_root = pathlib.Path(args.org_models_root)
+    if not org_models_root.is_absolute():
+        org_models_root = root / org_models_root
     output_base = pathlib.Path(args.output_dir)
     if not output_base.is_absolute():
         output_base = root / output_base
@@ -70,6 +76,8 @@ def main():
                     "uv", "run", __file__,
                     "--profile", p_id,
                     "--profiles-root", str(profiles_root),
+                    "--org-model", args.org_model,
+                    "--org-models-root", str(org_models_root),
                     "--output-dir", str(output_base),
                 ],
                 check=False,
@@ -389,6 +397,28 @@ def main():
             if target_id and target_id not in elements and target_id not in assets:
                 errors.append(f"Scenario '{sim_file.name}' references non-existent target_element_id '{target_id}'")
 
+    # 6.5 Validate Organizational Structure Archetypes
+    org_models = {}
+    if org_models_root.exists():
+        print("\n[+] Validating Organizational Structure Archetypes...")
+        for om_file in sorted(org_models_root.glob("*.json")):
+            try:
+                om_data = json.loads(om_file.read_text(encoding="utf-8"))
+                oid = om_data.get("org_model_id", om_file.stem)
+                om_errs = validate_org_model(om_data, schema_dir=schema_dir, label=f"OrgModel '{oid}'")
+                if om_errs:
+                    errors.extend(om_errs)
+                else:
+                    org_models[oid] = om_data
+                    print(f"  - Validated Org Structure Archetype: {oid} ({om_data.get('name')})")
+            except Exception as exc:
+                errors.append(f"Failed to load OrgModel '{om_file.name}': {exc}")
+
+        if org_models and args.org_model not in org_models:
+            errors.append(
+                f"Requested --org-model '{args.org_model}' not found in {org_models_root}. Available: {sorted(org_models.keys())}"
+            )
+
     # 7. Build Knowledge Graph Index
     graph_index = {
         "profile": {
@@ -396,18 +426,50 @@ def main():
             "name": ep.manifest.get("name", ep.profile_id),
             "layers": ep.layers
         },
+        "active_org_model": args.org_model if args.org_model in org_models else (next(iter(org_models.keys()), None)),
         "summary": {
             "total_elements": len(elements),
             "total_roles": len(roles),
             "total_assets": len(assets),
-            "validated_links": valid_links
+            "validated_links": valid_links,
+            "total_org_models": len(org_models)
         },
         "elements": {k: v["frontmatter"] for k, v in elements.items()},
         "assets": assets,
         "roles": roles,
-        "lifecycles": parsed_lifecycles
+        "lifecycles": parsed_lifecycles,
+        "org_models": org_models,
     }
-    
+
+    # Compute organizational topology analyses for all archetypes
+    org_analyses = {}
+    for oid, om_data in org_models.items():
+        org_analyses[oid] = analyze_org_topology(graph_index, om_data, lifecycle_id="ALL")
+    graph_index["org_analyses"] = org_analyses
+
+    # Append organizational topology context to generated LLM context packs
+    active_oid = graph_index.get("active_org_model")
+    if active_oid and active_oid in org_models:
+        active_om = org_models[active_oid]
+        for lf_id in parsed_lifecycles:
+            out_prompt = index_dir / f"llm_context_{lf_id.lower()}.md"
+            if out_prompt.exists():
+                lf_org = analyze_org_topology(graph_index, active_om, lifecycle_id=lf_id)
+                lf_gov = active_om.get("lifecycle_governance", {}).get(lf_id, {})
+                m = lf_org["metrics"]
+                org_section = (
+                    "\n## Organizational Operating Model Context\n"
+                    f"- **Active Org Archetype**: `{active_oid}` ({active_om.get('name')})\n"
+                    f"- **Lifecycle Governance Mode**: `{lf_gov.get('mode', 'standard')}` (Owning Unit: `{lf_gov.get('owning_unit', 'n/a')}`)\n"
+                    f"- **Governance Rationale**: {lf_gov.get('rationale', 'Standard enterprise operating alignment.')}\n"
+                    f"- **Cross-Unit Handoffs**: `{m['cross_unit_handoffs']}` ({m['cross_unit_handoff_ratio']}% of internal flow edges)\n"
+                    f"- **Matrix Dual-Reporting Tension**: `{m['matrix_tension_steps']}` steps ({m['matrix_tension_pct']}%)\n"
+                    f"- **Centralization Index (Hub DACI Approvals)**: `{m['centralization_index_pct']}%`\n"
+                    f"- **Delegation Escalations**: `{m['delegation_escalations']}` ({m['total_escalation_hops']} hierarchy hops)\n"
+                    f"- **Single-Point Hub Exposure**: `{m['single_point_hub_exposure_pct']}%`\n"
+                )
+                out_prompt.write_text(out_prompt.read_text(encoding="utf-8") + org_section, encoding="utf-8")
+
     kg_file = index_dir / "knowledge_graph.json"
     kg_file.write_text(json.dumps(graph_index, indent=2), encoding="utf-8")
     print(f"\n[+] Compiled Knowledge Graph Index: {_display_path(kg_file, root)}")
@@ -421,6 +483,7 @@ def main():
                 "uv", "run", str(diagram_script),
                 "--profile", args.profile,
                 "--profiles-root", str(profiles_root),
+                "--org-model", args.org_model,
                 "--lifecycle", "ALL",
                 "--format", "all",
                 "--output-dir", str(output_base),

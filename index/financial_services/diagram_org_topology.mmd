@@ -1,0 +1,29 @@
+flowchart TD
+  classDef corpHub fill:#312e81,stroke:#818cf8,stroke-width:2px,color:#eef2ff,rx:10,ry:10;
+  classDef gbsHub fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#ecfdf5,rx:8,ry:8;
+  classDef funcDept fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff,rx:8,ry:8;
+  classDef spoke fill:#451a03,stroke:#fbbf24,stroke-width:2px,color:#fef3c7,rx:8,ry:8;
+  classDef pod fill:#3b0764,stroke:#c084fc,stroke-width:2px,color:#faf5ff,rx:8,ry:8;
+  classDef extUnit fill:#1f2937,stroke:#94a3b8,stroke-width:2px,stroke-dasharray: 4 4,color:#e2e8f0,rx:6,ry:6;
+
+  org_corp_hq["<b>Corporate HQ &amp; Enterprise Risk Governance</b><br/><small>corporate_hub | Autonomy: HIGH</small><br/>Roles: 7 | R-Steps: 3 | DACI Approvals: 16"]:::corpHub
+  org_gbs_shared_services["<b>Global Business Services (GBS) Hub</b><br/><small>shared_services_hub | Autonomy: MEDIUM</small><br/>Roles: 11 | R-Steps: 18 | DACI Approvals: 10"]:::gbsHub
+  org_regional_ops_spokes["<b>Federated Operational Spokes (Plants / Hospitals / Branches)</b><br/><small>regional_spoke ×4 units | Autonomy: HIGH</small><br/>Roles: 1 | R-Steps: 2 | DACI Approvals: 4"]:::spoke
+  org_commercial_matrix_pods["<b>Commercial &amp; Client Delivery Pods (Matrix Edge)</b><br/><small>delivery_pod ×3 units | Autonomy: HIGH</small><br/>Roles: 3 | R-Steps: 7 | DACI Approvals: 0"]:::pod
+  org_external_partners["<b>External Counterparties &amp; Clients</b><br/><small>external | Autonomy: HIGH</small><br/>Roles: 2 | R-Steps: 0 | DACI Approvals: 0"]:::extUnit
+
+  %% Reporting Lines (Solid = Direct, Dashed = Matrix Dotted-Line)
+  org_corp_hq --> org_gbs_shared_services
+  org_corp_hq --> org_regional_ops_spokes
+  org_corp_hq --> org_commercial_matrix_pods
+  org_gbs_shared_services -. Matrix Dotted-Line .-> org_commercial_matrix_pods
+
+  %% Operational Process Handoffs Across Units
+  org_commercial_matrix_pods == 2 handoff(s) ==> org_corp_hq
+  org_commercial_matrix_pods == 1 handoff(s) ==> org_gbs_shared_services
+  org_corp_hq == 1 handoff(s) ==> org_commercial_matrix_pods
+  org_corp_hq == 2 handoff(s) ==> org_gbs_shared_services
+  org_gbs_shared_services == 2 handoff(s) ==> org_commercial_matrix_pods
+  org_gbs_shared_services == 4 handoff(s) ==> org_corp_hq
+  org_gbs_shared_services == 1 handoff(s) ==> org_regional_ops_spokes
+  org_regional_ops_spokes == 2 handoff(s) ==> org_gbs_shared_services

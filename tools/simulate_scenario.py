@@ -17,9 +17,14 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent.resolve()))
 
+from tools.vcm_org import compute_org_adjusted_simulation, load_all_org_models, load_org_model
+
+
 def main():
     parser = argparse.ArgumentParser(description="Scenario Simulation Engine")
     parser.add_argument("--profile", default="manufacturing", help="Industry profile")
+    parser.add_argument("--org-model", default=None, help="Optional organizational structure archetype (top_down, matrix, hub_spoke, hybrid)")
+    parser.add_argument("--compare-org-models", action="store_true", help="Compare scenario impact side-by-side across all organizational archetypes")
     parser.add_argument("scenario_path", help="Path or name of scenario JSON file")
     args = parser.parse_args()
 
@@ -191,6 +196,73 @@ def main():
     print(f"  - Total Lead Time: {baseline_total_time:.1f}h -> {shocked_total_time:.1f}h (+{total_time_delta_pct:.1f}%)")
     print(f"  - Total Unit Cost: ${baseline_total_cost:.2f} -> ${shocked_total_cost:.2f} (+{total_cost_delta_pct:.1f}%)")
     print(f"\n✅ Simulation Report written to: {report_out_file.relative_to(root)}")
+
+    # Optional Organizational Structure Topology Analysis
+    org_models_root = root / "org_models"
+    schema_dir = root / "schema"
+
+    if args.compare_org_models:
+        all_oms = load_all_org_models(org_models_root, schema_dir=schema_dir)
+        ordered_ids = [oid for oid in ["top_down", "matrix", "hub_spoke", "hybrid"] if oid in all_oms]
+        for oid in sorted(all_oms.keys()):
+            if oid not in ordered_ids:
+                ordered_ids.append(oid)
+
+        comp_md = "# Organizational Structure Scenario Comparison Report\n\n"
+        comp_md += f"**Scenario**: {scenario.get('name')} (`{scenario.get('scenario_id')}`)\n"
+        comp_md += f"**Profile**: `{args.profile}` | **Target Lifecycle**: `{scenario.get('target_lifecycle')}`\n\n"
+        comp_md += "| Org Archetype | Baseline Lead Time | Shocked Lead Time | Lead Time Delta | Baseline Unit Cost | Shocked Unit Cost | Blast Radius | Weighted Enterprise Impact | Handoffs / Matrix Tension / Escalations |\n"
+        comp_md += "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n"
+
+        print("\n🏢 Organizational Structure Comparison:")
+        for oid in ordered_ids:
+            res = compute_org_adjusted_simulation(kg, scenario, all_oms[oid])
+            m = res["metrics"]
+            comp_md += (
+                f"| **{res['org_model_name']}** (`{oid}`) | "
+                f"`{res['org_baseline_time']:.1f}h` | `{res['org_shocked_time']:.1f}h` | `+{res['org_time_delta_pct']:.1f}%` | "
+                f"`${res['org_baseline_cost']:.2f}` | `${res['org_shocked_cost']:.2f}` | "
+                f"`{res['blast_radius_pct']:.1f}%` | `+{res['enterprise_weighted_time_delta_pct']:.1f}%` | "
+                f"{m['cross_unit_handoffs']} / {m['matrix_tension_steps']} / {m['delegation_escalations']} |\n"
+            )
+            print(
+                f"  - [{oid:9s}] Lead Time: {res['org_baseline_time']:.1f}h -> {res['org_shocked_time']:.1f}h "
+                f"(+{res['org_time_delta_pct']:.1f}%) | Cost: ${res['org_baseline_cost']:.2f} -> ${res['org_shocked_cost']:.2f} "
+                f"| Blast Radius: {res['blast_radius_pct']:.1f}% | Weighted Impact: +{res['enterprise_weighted_time_delta_pct']:.1f}%"
+            )
+
+        comp_out = index_dir / f"simulation_report_{scenario.get('scenario_id')}_org_comparison.md"
+        comp_out.write_text(comp_md, encoding="utf-8")
+        print(f"\n✅ Org Comparison Report written to: {comp_out.relative_to(root)}")
+
+    elif args.org_model:
+        try:
+            om = load_org_model(org_models_root, args.org_model, schema_dir=schema_dir)
+        except ValueError as exc:
+            print(f"❌ {exc}")
+            sys.exit(1)
+
+        res = compute_org_adjusted_simulation(kg, scenario, om)
+        m = res["metrics"]
+        org_md = "# Org-Topology Adjusted Scenario Simulation Report\n\n"
+        org_md += f"**Scenario**: {scenario.get('name')} (`{scenario.get('scenario_id')}`)\n"
+        org_md += f"**Profile**: `{args.profile}` | **Target Lifecycle**: `{scenario.get('target_lifecycle')}`\n"
+        org_md += f"**Org Structure Archetype**: {res['org_model_name']} (`{res['org_model_id']}`)\n\n"
+        org_md += "| Metric | Pure Process | Org-Adjusted Baseline | Org-Adjusted Shocked | Delta |\n"
+        org_md += "| :--- | :---: | :---: | :---: | :---: |\n"
+        org_md += f"| **Lead Time** | `{res['pure_baseline_time']:.1f}h -> {res['pure_shocked_time']:.1f}h` | `{res['org_baseline_time']:.1f}h` | `{res['org_shocked_time']:.1f}h` | `+{res['org_time_delta_pct']:.1f}%` |\n"
+        org_md += f"| **Unit Cost** | `${res['pure_baseline_cost']:.2f} -> ${res['pure_shocked_cost']:.2f}` | `${res['org_baseline_cost']:.2f}` | `${res['org_shocked_cost']:.2f}` | `+{res['org_cost_delta_pct']:.1f}%` |\n"
+        org_md += f"| **Blast Radius Containment** | `100.0%` | `{res['blast_radius_pct']:.1f}%` | `{res['blast_radius_pct']:.1f}%` | Weighted Impact: `+{res['enterprise_weighted_time_delta_pct']:.1f}%` |\n\n"
+        org_md += f"- **Cross-Unit Handoffs**: {m['cross_unit_handoffs']} | **Matrix Tension Steps**: {m['matrix_tension_steps']} | **DoA Escalations**: {m['delegation_escalations']} ({m['total_escalation_hops']} hops)\n"
+
+        org_out = index_dir / f"simulation_report_{scenario.get('scenario_id')}_{args.org_model}.md"
+        org_out.write_text(org_md, encoding="utf-8")
+
+        print(f"\n🏢 Org-Topology Adjusted Summary [{args.org_model}]:")
+        print(f"  - Org-Adjusted Lead Time: {res['org_baseline_time']:.1f}h -> {res['org_shocked_time']:.1f}h (+{res['org_time_delta_pct']:.1f}%)")
+        print(f"  - Org-Adjusted Unit Cost: ${res['org_baseline_cost']:.2f} -> ${res['org_shocked_cost']:.2f} (+{res['org_cost_delta_pct']:.1f}%)")
+        print(f"  - Blast Radius Exposure : {res['blast_radius_pct']:.1f}% (Weighted Enterprise Impact: +{res['enterprise_weighted_time_delta_pct']:.1f}%)")
+        print(f"✅ Org-Adjusted Simulation Report written to: {org_out.relative_to(root)}")
 
 if __name__ == "__main__":
     main()

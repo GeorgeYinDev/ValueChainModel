@@ -132,3 +132,13 @@ Orchestrates the end-to-end commercial and retail banking client onboarding jour
 - **Core Account Ledger**: `asset_core_banking_platform`
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `hub_governed` (Owning Unit: `org_corp_hq`)
+- **Governance Rationale**: Commercial pods intake clients while GBS/HQ execute KYC/AML screening.
+- **Cross-Unit Handoffs**: `2` (50.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `2` steps (40.0%)
+- **Centralization Index (Hub DACI Approvals)**: `100.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `100.0%`

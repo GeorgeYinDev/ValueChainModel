@@ -1,0 +1,150 @@
+{
+  "org_model_id": "matrix",
+  "name": "Matrix Dual-Reporting Organization",
+  "archetype_type": "matrix",
+  "version": "1.0.0",
+  "description": "Dual-reporting structure intersecting Functional Centers of Excellence (Finance, Risk, Supply Chain, HR) with Commercial & Delivery Lines. Balances deep specialization with cross-functional agility, at the cost of dual-line consensus overhead and split-authority tension.",
+  "org_units": [
+    {
+      "id": "org_corp_hq",
+      "name": "Executive Committee & Enterprise Governance",
+      "tier": "corporate_hub",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "Executive leadership arbitrating priorities between functional CoEs and commercial/delivery lines."
+    },
+    {
+      "id": "org_func_finance_risk",
+      "name": "Functional CoE: Finance, Risk & Compliance",
+      "tier": "functional_dept",
+      "decision_autonomy": "medium",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 0.85,
+      "unit_count": 1,
+      "description": "Functional authority over controllership, credit risk, BSA/AML compliance, internal audit, and revenue accounting."
+    },
+    {
+      "id": "org_func_supply_people",
+      "name": "Functional CoE: Procurement, Planning & HR",
+      "tier": "functional_dept",
+      "decision_autonomy": "medium",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 0.85,
+      "unit_count": 1,
+      "description": "Functional authority over strategic sourcing, demand/capacity planning, quality standards, and talent management."
+    },
+    {
+      "id": "org_bu_commercial_line",
+      "name": "Commercial & Client Line (Matrix Axis)",
+      "tier": "delivery_pod",
+      "decision_autonomy": "medium",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": "org_func_finance_risk",
+      "default_approval_limit_multiplier": 0.9,
+      "unit_count": 3,
+      "description": "Market-facing commercial lines owning client relationships, pricing proposals, and revenue growth with dotted-line finance governance."
+    },
+    {
+      "id": "org_bu_delivery_pods",
+      "name": "Cross-Functional Delivery Pods (Matrix Axis)",
+      "tier": "delivery_pod",
+      "decision_autonomy": "medium",
+      "parent_unit": "org_bu_commercial_line",
+      "dotted_line_unit": "org_func_supply_people",
+      "default_approval_limit_multiplier": 0.85,
+      "unit_count": 4,
+      "description": "Multidisciplinary execution squads spanning delivery, engineering, clinical care, manufacturing, and servicing."
+    },
+    {
+      "id": "org_external_partners",
+      "name": "External Counterparties & Clients",
+      "tier": "external",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "External customers, suppliers, and patients."
+    }
+  ],
+  "role_unit_mappings": {
+    "explicit": {
+      "role_finance_controller": { "org_unit": "org_func_finance_risk" },
+      "role_internal_auditor": { "org_unit": "org_corp_hq" },
+      "role_chief_credit_officer": { "org_unit": "org_func_finance_risk" },
+      "role_bsa_compliance_officer": { "org_unit": "org_func_finance_risk" },
+      "role_compliance_officer": { "org_unit": "org_func_finance_risk" },
+      "role_credit_manager": { "org_unit": "org_func_finance_risk", "secondary_org_unit": "org_bu_commercial_line" },
+      "role_credit_underwriter": { "org_unit": "org_func_finance_risk", "secondary_org_unit": "org_bu_commercial_line" },
+      "role_kyc_aml_analyst": { "org_unit": "org_func_finance_risk", "secondary_org_unit": "org_bu_commercial_line" },
+      "role_hiring_manager": { "org_unit": "org_bu_delivery_pods", "secondary_org_unit": "org_func_supply_people" },
+      "role_hr_business_partner": { "org_unit": "org_func_supply_people", "secondary_org_unit": "org_bu_delivery_pods" },
+      "role_procurement_specialist": { "org_unit": "org_func_supply_people", "secondary_org_unit": "org_bu_delivery_pods" },
+      "role_engagement_manager": { "org_unit": "org_bu_delivery_pods", "secondary_org_unit": "org_bu_commercial_line" },
+      "role_practice_director": { "org_unit": "org_bu_commercial_line", "secondary_org_unit": "org_func_finance_risk" },
+      "role_solution_architect": { "org_unit": "org_bu_delivery_pods", "secondary_org_unit": "org_bu_commercial_line" },
+      "role_relationship_manager": { "org_unit": "org_bu_commercial_line", "secondary_org_unit": "org_func_finance_risk" },
+      "role_sales_ops_specialist": { "org_unit": "org_bu_commercial_line", "secondary_org_unit": "org_func_finance_risk" },
+      "role_manufacturing_supervisor": { "org_unit": "org_bu_delivery_pods", "secondary_org_unit": "org_func_supply_people" },
+      "role_quality_assurance_engineer": { "org_unit": "org_func_supply_people", "secondary_org_unit": "org_bu_delivery_pods" },
+      "role_attending_physician": { "org_unit": "org_bu_delivery_pods", "secondary_org_unit": "org_func_finance_risk" },
+      "role_rcm_director": { "org_unit": "org_func_finance_risk", "secondary_org_unit": "org_bu_delivery_pods" },
+      "role_customer": { "org_unit": "org_external_partners" },
+      "role_supplier": { "org_unit": "org_external_partners" },
+      "role_patient": { "org_unit": "org_external_partners" }
+    },
+    "department_rules": [
+      { "keywords": ["external", "client", "vendor", "patient"], "org_unit": "org_external_partners" },
+      { "keywords": ["audit", "executive"], "org_unit": "org_corp_hq" },
+      { "keywords": ["finance", "accounting", "payable", "billing", "treasury", "payroll", "rcm", "revenue cycle", "coding", "consolidation", "credit", "risk", "compliance", "kyc", "aml"], "org_unit": "org_func_finance_risk" },
+      { "keywords": ["procurement", "sourcing", "human resources", "hr", "talent", "compensation", "planning", "demand", "quality"], "org_unit": "org_func_supply_people" },
+      { "keywords": ["sales", "commercial", "account", "access", "relationship", "practice"], "org_unit": "org_bu_commercial_line", "secondary_org_unit": "org_func_finance_risk" },
+      { "keywords": ["manufacturing", "plant", "warehouse", "inventory", "clinical", "nursing", "physician", "delivery", "consulting", "consultant", "engagement", "servicing", "loan"], "org_unit": "org_bu_delivery_pods", "secondary_org_unit": "org_func_supply_people" }
+    ],
+    "default_unit": "org_bu_delivery_pods"
+  },
+  "lifecycle_governance": {
+    "S2P": { "mode": "matrix", "owning_unit": "org_func_supply_people", "rationale": "Category CoE aligns with BU operational buyers." },
+    "R2R": { "mode": "centralized", "owning_unit": "org_func_finance_risk", "rationale": "Functional Finance CoE maintains unified GAAP/IFRS reporting." },
+    "H2R": { "mode": "matrix", "owning_unit": "org_func_supply_people", "rationale": "Shared accountability between HRBPs and Delivery Hiring Managers." },
+    "O2C": { "mode": "matrix", "owning_unit": "org_bu_commercial_line", "rationale": "Commercial line coordinates with Finance Risk and Fulfillment pods." },
+    "P2M": { "mode": "matrix", "owning_unit": "org_bu_delivery_pods", "rationale": "Plant pods coordinate with Supply Chain Planning and QA CoEs." },
+    "L2C": { "mode": "matrix", "owning_unit": "org_bu_commercial_line", "rationale": "Account Executives pair with Solution Architects and Finance." },
+    "E2C": { "mode": "matrix", "owning_unit": "org_bu_delivery_pods", "rationale": "Engagement squads report to Practice Leadership and Finance." },
+    "P2D": { "mode": "matrix", "owning_unit": "org_bu_delivery_pods", "rationale": "Service-line clinical pods intersect with Compliance and Operations." },
+    "RCM": { "mode": "matrix", "owning_unit": "org_func_finance_risk", "rationale": "Revenue Cycle CoE coordinates continuously with clinical care pods." },
+    "C2A": { "mode": "matrix", "owning_unit": "org_func_finance_risk", "rationale": "Relationship Managers partner with independent KYC/AML Risk CoE." },
+    "L2S": { "mode": "matrix", "owning_unit": "org_bu_commercial_line", "rationale": "Origination lines intersect with Credit Risk CoE and Servicing pods." }
+  },
+  "asset_scope_expectations": {
+    "asset_erp_system": "centralized_hub",
+    "asset_financial_consolidation_system": "centralized_hub",
+    "asset_eprocurement_portal": "hybrid",
+    "asset_payment_gateway": "centralized_hub",
+    "asset_hcm_platform": "centralized_hub",
+    "asset_payroll_engine": "centralized_hub",
+    "asset_crm_system": "hybrid",
+    "asset_psa_system": "hybrid",
+    "asset_core_banking_platform": "centralized_hub",
+    "asset_aml_kyc_screening_engine": "centralized_hub",
+    "asset_loan_origination_system": "hybrid",
+    "asset_rcm_clearinghouse": "centralized_hub",
+    "asset_ehr_system": "hybrid",
+    "asset_aps_planner": "hybrid",
+    "asset_mes_system": "federated_spoke",
+    "asset_wms_system": "federated_spoke",
+    "asset_pacs_lis_system": "federated_spoke"
+  },
+  "structural_parameters": {
+    "cross_unit_handoff_hours": 2.0,
+    "dotted_line_coordination_hours": 3.5,
+    "escalation_hop_hours": 4.0,
+    "coordination_cost_per_handoff_usd": 14.0,
+    "replicated_unit_cost_factor": 1.04
+  }
+}

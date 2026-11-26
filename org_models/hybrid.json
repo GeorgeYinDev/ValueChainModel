@@ -1,0 +1,131 @@
+{
+  "org_model_id": "hybrid",
+  "name": "Hybrid Operating Model (GBS Core + Federated/Matrix Edge)",
+  "archetype_type": "hybrid",
+  "version": "1.0.0",
+  "description": "Modern enterprise hybrid model combining a Centralized Global Business Services (GBS) hub for scale-sensitive back-office spines (S2P, R2R, H2R, RCM), Federated Operational Spokes for site-specific execution (P2M, O2C, P2D), and Matrix Commercial/Delivery Pods for client-facing agility (L2C, E2C, C2A/L2S).",
+  "org_units": [
+    {
+      "id": "org_corp_hq",
+      "name": "Corporate HQ & Enterprise Risk Governance",
+      "tier": "corporate_hub",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "Corporate controllership, internal audit, statutory risk/compliance officers, and capital governance."
+    },
+    {
+      "id": "org_gbs_shared_services",
+      "name": "Global Business Services (GBS) Hub",
+      "tier": "shared_services_hub",
+      "decision_autonomy": "medium",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 0.9,
+      "unit_count": 1,
+      "description": "Standardized shared services center operating S2P procurement/AP, R2R general ledger/close, H2R payroll/HR ops, and RCM billing."
+    },
+    {
+      "id": "org_regional_ops_spokes",
+      "name": "Federated Operational Spokes (Plants / Hospitals / Branches)",
+      "tier": "regional_spoke",
+      "decision_autonomy": "high",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.25,
+      "unit_count": 4,
+      "description": "Site-autonomous physical operations: manufacturing plants, warehouses, clinical care facilities, and regional loan servicing centers."
+    },
+    {
+      "id": "org_commercial_matrix_pods",
+      "name": "Commercial & Client Delivery Pods (Matrix Edge)",
+      "tier": "delivery_pod",
+      "decision_autonomy": "high",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": "org_gbs_shared_services",
+      "default_approval_limit_multiplier": 1.15,
+      "unit_count": 3,
+      "description": "Market-facing commercial teams, consulting engagement pods, and banking relationship coverage with dotted-line finance/risk controls."
+    },
+    {
+      "id": "org_external_partners",
+      "name": "External Counterparties & Clients",
+      "tier": "external",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "External customers, suppliers, and patients."
+    }
+  ],
+  "role_unit_mappings": {
+    "explicit": {
+      "role_finance_controller": { "org_unit": "org_corp_hq" },
+      "role_internal_auditor": { "org_unit": "org_corp_hq" },
+      "role_chief_credit_officer": { "org_unit": "org_corp_hq" },
+      "role_bsa_compliance_officer": { "org_unit": "org_corp_hq" },
+      "role_compliance_officer": { "org_unit": "org_corp_hq" },
+      "role_credit_manager": { "org_unit": "org_corp_hq", "secondary_org_unit": "org_commercial_matrix_pods" },
+      "role_credit_underwriter": { "org_unit": "org_corp_hq", "secondary_org_unit": "org_commercial_matrix_pods" },
+      "role_kyc_aml_analyst": { "org_unit": "org_gbs_shared_services" },
+      "role_rcm_director": { "org_unit": "org_gbs_shared_services" },
+      "role_hiring_manager": { "org_unit": "org_regional_ops_spokes", "secondary_org_unit": "org_gbs_shared_services" },
+      "role_engagement_manager": { "org_unit": "org_commercial_matrix_pods", "secondary_org_unit": "org_gbs_shared_services" },
+      "role_practice_director": { "org_unit": "org_commercial_matrix_pods", "secondary_org_unit": "org_corp_hq" },
+      "role_relationship_manager": { "org_unit": "org_commercial_matrix_pods", "secondary_org_unit": "org_corp_hq" },
+      "role_customer": { "org_unit": "org_external_partners" },
+      "role_supplier": { "org_unit": "org_external_partners" },
+      "role_patient": { "org_unit": "org_external_partners" }
+    },
+    "department_rules": [
+      { "keywords": ["external", "client", "vendor", "patient"], "org_unit": "org_external_partners" },
+      { "keywords": ["audit", "compliance", "chief", "controller"], "org_unit": "org_corp_hq" },
+      { "keywords": ["finance", "accounting", "payable", "billing", "treasury", "payroll", "rcm", "revenue cycle", "coding", "consolidation", "procurement", "sourcing", "human resources", "hr", "talent", "compensation"], "org_unit": "org_gbs_shared_services" },
+      { "keywords": ["sales", "commercial", "account", "relationship", "practice", "consulting", "consultant", "engagement", "solution"], "org_unit": "org_commercial_matrix_pods", "secondary_org_unit": "org_gbs_shared_services" },
+      { "keywords": ["manufacturing", "plant", "warehouse", "supply", "inventory", "quality", "planning", "demand", "clinical", "nursing", "physician", "access", "servicing", "loan"], "org_unit": "org_regional_ops_spokes" }
+    ],
+    "default_unit": "org_regional_ops_spokes"
+  },
+  "lifecycle_governance": {
+    "S2P": { "mode": "centralized", "owning_unit": "org_gbs_shared_services", "rationale": "GBS consolidates indirect spend, PO processing, and AP settlement." },
+    "R2R": { "mode": "centralized", "owning_unit": "org_corp_hq", "rationale": "Centralized chart of accounts, automated subledger feeds, and statutory close." },
+    "H2R": { "mode": "centralized", "owning_unit": "org_gbs_shared_services", "rationale": "GBS HR/Payroll spine partnered with local Hiring Managers." },
+    "O2C": { "mode": "federated", "owning_unit": "org_regional_ops_spokes", "rationale": "Regional fulfillment spokes paired with GBS billing and HQ credit policy." },
+    "P2M": { "mode": "federated", "owning_unit": "org_regional_ops_spokes", "rationale": "Autonomous manufacturing sites run local MES/WMS execution." },
+    "L2C": { "mode": "matrix", "owning_unit": "org_commercial_matrix_pods", "rationale": "Agile client pods coordinate with HQ margin & pricing governance." },
+    "E2C": { "mode": "matrix", "owning_unit": "org_commercial_matrix_pods", "rationale": "Matrixed engagement pods feed into GBS project billing." },
+    "P2D": { "mode": "federated", "owning_unit": "org_regional_ops_spokes", "rationale": "Site-autonomous inpatient care facilities with shared clinical EHR standards." },
+    "RCM": { "mode": "centralized", "owning_unit": "org_gbs_shared_services", "rationale": "Centralized hospital revenue cycle hub maximizing clean-claim rates." },
+    "C2A": { "mode": "hub_governed", "owning_unit": "org_corp_hq", "rationale": "Commercial pods intake clients while GBS/HQ execute KYC/AML screening." },
+    "L2S": { "mode": "hub_governed", "owning_unit": "org_corp_hq", "rationale": "Commercial pods originate, HQ underwrites, regional/GBS centers service." }
+  },
+  "asset_scope_expectations": {
+    "asset_erp_system": "centralized_hub",
+    "asset_financial_consolidation_system": "centralized_hub",
+    "asset_eprocurement_portal": "centralized_hub",
+    "asset_payment_gateway": "centralized_hub",
+    "asset_hcm_platform": "centralized_hub",
+    "asset_payroll_engine": "centralized_hub",
+    "asset_crm_system": "hybrid",
+    "asset_psa_system": "hybrid",
+    "asset_core_banking_platform": "centralized_hub",
+    "asset_aml_kyc_screening_engine": "centralized_hub",
+    "asset_loan_origination_system": "hybrid",
+    "asset_rcm_clearinghouse": "centralized_hub",
+    "asset_ehr_system": "hybrid",
+    "asset_aps_planner": "hybrid",
+    "asset_mes_system": "federated_spoke",
+    "asset_wms_system": "federated_spoke",
+    "asset_pacs_lis_system": "federated_spoke"
+  },
+  "structural_parameters": {
+    "cross_unit_handoff_hours": 1.2,
+    "dotted_line_coordination_hours": 1.5,
+    "escalation_hop_hours": 3.0,
+    "coordination_cost_per_handoff_usd": 9.0,
+    "replicated_unit_cost_factor": 1.0
+  }
+}

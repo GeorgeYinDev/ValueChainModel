@@ -144,3 +144,13 @@ Manages the voluntary or involuntary termination process, disables systems acces
 - Final settlement is paid and general ledger is updated.
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `centralized` (Owning Unit: `org_gbs_shared_services`)
+- **Governance Rationale**: GBS HR/Payroll spine partnered with local Hiring Managers.
+- **Cross-Unit Handoffs**: `3` (60.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `4` steps (66.7%)
+- **Centralization Index (Hub DACI Approvals)**: `33.3%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `66.7%`

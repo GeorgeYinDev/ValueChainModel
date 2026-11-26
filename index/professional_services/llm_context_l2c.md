@@ -130,3 +130,13 @@ Orchestrates the end-to-end commercial pursuit, statement of work negotiation, c
 - **Baseline Automation Ratio**: 28% automated workflow orchestration across pipeline stages.
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `matrix` (Owning Unit: `org_commercial_matrix_pods`)
+- **Governance Rationale**: Agile client pods coordinate with HQ margin & pricing governance.
+- **Cross-Unit Handoffs**: `0` (0.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `4` steps (100.0%)
+- **Centralization Index (Hub DACI Approvals)**: `0.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `0.0%`

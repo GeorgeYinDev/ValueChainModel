@@ -7,6 +7,8 @@ parent_asset_id: null
 status: operational
 sla_uptime_percent: 99.9
 capacity_max_tps: 500
+deployment_scope: centralized_hub # [centralized_hub, federated_spoke, hybrid]
+owner_org_unit: null
 ---
 
 # Enterprise Asset: [Asset Name]

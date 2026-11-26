@@ -254,3 +254,13 @@ Establishes enterprise internal controls over financial reporting (ICFR) pursuan
 - **Control 5 (Internal Audit Independent Testing)**: Quarterly independent sampling by `role_internal_auditor` to certify design and operating effectiveness of controls.
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `centralized` (Owning Unit: `org_corp_hq`)
+- **Governance Rationale**: Centralized chart of accounts, automated subledger feeds, and statutory close.
+- **Cross-Unit Handoffs**: `3` (75.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `0` steps (0.0%)
+- **Centralization Index (Hub DACI Approvals)**: `100.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `100.0%`

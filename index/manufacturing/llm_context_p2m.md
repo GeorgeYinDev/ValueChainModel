@@ -145,3 +145,13 @@ Physically moves cleared goods into warehouse storage and updates the Available-
 - ATP quantity is incremented, feeding into the O2C cycle.
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `federated` (Owning Unit: `org_regional_ops_spokes`)
+- **Governance Rationale**: Autonomous manufacturing sites run local MES/WMS execution.
+- **Cross-Unit Handoffs**: `0` (0.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `0` steps (0.0%)
+- **Centralization Index (Hub DACI Approvals)**: `0.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `0.0%`

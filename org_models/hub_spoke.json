@@ -1,0 +1,124 @@
+{
+  "org_model_id": "hub_spoke",
+  "name": "Hub-and-Spoke Federated Model",
+  "archetype_type": "hub_spoke",
+  "version": "1.0.0",
+  "description": "Federated operating model where a lean Corporate Hub governs policy, statutory consolidation, and enterprise compliance while autonomous Regional / Business Unit Spokes hold high local execution and approval authority. Contains spoke outage blast radii (1/N) at the cost of higher unit replication overhead.",
+  "org_units": [
+    {
+      "id": "org_policy_hub",
+      "name": "Corporate Policy & Statutory Hub",
+      "tier": "corporate_hub",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "Lean corporate center owning group consolidation, internal audit, statutory compliance standards, and exception escalation."
+    },
+    {
+      "id": "org_regional_bu_ops",
+      "name": "Federated Regional Operations Spokes",
+      "tier": "regional_spoke",
+      "decision_autonomy": "high",
+      "parent_unit": "org_policy_hub",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.5,
+      "unit_count": 4,
+      "description": "Autonomous regional plants, hospital campuses, local practices, and subsidiary lending operations."
+    },
+    {
+      "id": "org_regional_bu_commercial",
+      "name": "Federated Regional Commercial & Sourcing Spokes",
+      "tier": "regional_spoke",
+      "decision_autonomy": "high",
+      "parent_unit": "org_policy_hub",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.5,
+      "unit_count": 4,
+      "description": "Local business unit sales, client onboarding, credit packaging, and regional vendor sourcing."
+    },
+    {
+      "id": "org_regional_bu_finance_hr",
+      "name": "Federated BU Finance & People Spokes",
+      "tier": "regional_spoke",
+      "decision_autonomy": "medium",
+      "parent_unit": "org_policy_hub",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.25,
+      "unit_count": 4,
+      "description": "Local entity AP/AR, billing, revenue cycle, payroll, and HR operations embedded in each BU spoke."
+    },
+    {
+      "id": "org_external_partners",
+      "name": "External Counterparties & Clients",
+      "tier": "external",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "External customers, suppliers, and patients."
+    }
+  ],
+  "role_unit_mappings": {
+    "explicit": {
+      "role_finance_controller": { "org_unit": "org_policy_hub" },
+      "role_consolidation_specialist": { "org_unit": "org_policy_hub" },
+      "role_internal_auditor": { "org_unit": "org_policy_hub" },
+      "role_bsa_compliance_officer": { "org_unit": "org_policy_hub" },
+      "role_compliance_officer": { "org_unit": "org_policy_hub" },
+      "role_chief_credit_officer": { "org_unit": "org_policy_hub" },
+      "role_customer": { "org_unit": "org_external_partners" },
+      "role_supplier": { "org_unit": "org_external_partners" },
+      "role_patient": { "org_unit": "org_external_partners" }
+    },
+    "department_rules": [
+      { "keywords": ["external", "client", "vendor", "patient"], "org_unit": "org_external_partners" },
+      { "keywords": ["audit", "consolidation", "chief", "compliance"], "org_unit": "org_policy_hub" },
+      { "keywords": ["finance", "accounting", "payable", "billing", "treasury", "payroll", "rcm", "revenue cycle", "coding", "human resources", "hr", "talent", "compensation"], "org_unit": "org_regional_bu_finance_hr" },
+      { "keywords": ["sales", "commercial", "account", "access", "relationship", "practice", "procurement", "sourcing", "credit"], "org_unit": "org_regional_bu_commercial" },
+      { "keywords": ["manufacturing", "plant", "warehouse", "supply", "inventory", "quality", "clinical", "nursing", "physician", "delivery", "consulting", "consultant", "engagement", "servicing", "loan", "kyc", "aml"], "org_unit": "org_regional_bu_ops" }
+    ],
+    "default_unit": "org_regional_bu_ops"
+  },
+  "lifecycle_governance": {
+    "S2P": { "mode": "federated", "owning_unit": "org_regional_bu_commercial", "rationale": "Local spokes source regional suppliers within corporate policy guardrails." },
+    "R2R": { "mode": "hub_governed", "owning_unit": "org_policy_hub", "rationale": "Local BU ledgers roll up into Hub group consolidation and SOX reporting." },
+    "H2R": { "mode": "federated", "owning_unit": "org_regional_bu_finance_hr", "rationale": "Local hiring, onboarding, and regional payroll administration." },
+    "O2C": { "mode": "federated", "owning_unit": "org_regional_bu_commercial", "rationale": "Regional BU autonomy over pricing, fulfillment, and collections." },
+    "P2M": { "mode": "federated", "owning_unit": "org_regional_bu_ops", "rationale": "Autonomous plants manage local MRP, shop floor, and inventory." },
+    "L2C": { "mode": "federated", "owning_unit": "org_regional_bu_commercial", "rationale": "Regional practices own local commercial proposals and contracting." },
+    "E2C": { "mode": "federated", "owning_unit": "org_regional_bu_ops", "rationale": "Local practices staff, deliver, and invoice engagements independently." },
+    "P2D": { "mode": "federated", "owning_unit": "org_regional_bu_ops", "rationale": "Individual hospital facilities run autonomous inpatient care delivery." },
+    "RCM": { "mode": "federated", "owning_unit": "org_regional_bu_finance_hr", "rationale": "Hospital-level coding and patient accounting with Hub compliance oversight." },
+    "C2A": { "mode": "hub_governed", "owning_unit": "org_policy_hub", "rationale": "Subsidiary onboarding governed by Hub BSA/AML compliance policy." },
+    "L2S": { "mode": "federated", "owning_unit": "org_regional_bu_ops", "rationale": "Regional banking subsidiaries originate and service loans within Hub risk caps." }
+  },
+  "asset_scope_expectations": {
+    "asset_erp_system": "federated_spoke",
+    "asset_financial_consolidation_system": "centralized_hub",
+    "asset_eprocurement_portal": "federated_spoke",
+    "asset_payment_gateway": "hybrid",
+    "asset_hcm_platform": "hybrid",
+    "asset_payroll_engine": "federated_spoke",
+    "asset_crm_system": "federated_spoke",
+    "asset_psa_system": "federated_spoke",
+    "asset_core_banking_platform": "federated_spoke",
+    "asset_aml_kyc_screening_engine": "centralized_hub",
+    "asset_loan_origination_system": "federated_spoke",
+    "asset_rcm_clearinghouse": "hybrid",
+    "asset_ehr_system": "federated_spoke",
+    "asset_aps_planner": "federated_spoke",
+    "asset_mes_system": "federated_spoke",
+    "asset_wms_system": "federated_spoke",
+    "asset_pacs_lis_system": "federated_spoke"
+  },
+  "structural_parameters": {
+    "cross_unit_handoff_hours": 1.0,
+    "dotted_line_coordination_hours": 0.5,
+    "escalation_hop_hours": 2.5,
+    "coordination_cost_per_handoff_usd": 10.0,
+    "replicated_unit_cost_factor": 1.15
+  }
+}

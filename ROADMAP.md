@@ -19,7 +19,8 @@ flowchart LR
   P86 --> P87["Phase 8.7<br/>Healthcare Overlay<br/>✅ v1.10.0"]
   P87 --> P88["Phase 8.8<br/>Designer Studio<br/>✅ v1.11.0"]
   P88 --> P89["Phase 8.9<br/>Financial Services<br/>✅ v1.12.0"]
-  P89 --> P9["Phase 9<br/>REST API & Web App<br/>🔮 v2.0.0"]
+  P89 --> P810["Phase 8.10<br/>Org Topology<br/>✅ v1.13.0"]
+  P810 --> P9["Phase 9<br/>REST API & Web App<br/>🔮 v2.0.0"]
   P9 --> P10["Phase 10<br/>Process Mining<br/>🔮 v2.1.0"]
 ```
 
@@ -191,6 +192,18 @@ The governance graph and LLM context are the core value. Simulation is a seconda
 - Operational disruption scenarios: Geopolitical sanctions screening alert surge (`C2A`), macroeconomic interest-rate & commercial covenant default wave (`L2S`), and core banking subledger & Fedwire settlement outage (`L2S`).
 - Architecture Governance: [ADR-0010](docs/decisions/0010-financial-services-operating-model-taxonomy.md).
 - Automated test suite expanded to 37 passing tests across profile inheritance, element isolation, and scenario simulations.
+
+### Phase 8.10: Organizational Structure & Operating Model Topology Dimension
+**Status**: ✅ **Completed** (Release: **v1.13.0**)
+- Added an orthogonal, composable Organizational Structure dimension (`org_models/`) enforced by `schema/org_structure.schema.json`:
+  - **Top-Down Centralized Hierarchy (`top_down`)**: Corporate HQ command, tight Delegation of Authority limits, economies of scale, high vertical escalation latency, and 100% single-point blast radius.
+  - **Matrix Dual-Reporting Organization (`matrix`)**: Intersecting Functional Centers of Excellence and Commercial/Delivery lines with explicit dotted-line reporting and matrix tension analytics.
+  - **Hub-and-Spoke Federated Model (`hub_spoke`)**: Lean Corporate Policy Hub + autonomous regional/BU spokes containing localized outage blast radii ($1/N$) while tracking unit replication overhead.
+  - **Hybrid Operating Model (`hybrid`)**: Centralized GBS core (`S2P`, `R2R`, `H2R`, `RCM`), federated operational spokes (`P2M`, `O2C`, `P2D`), and matrix commercial/delivery edge (`L2C`, `E2C`, `C2A`/`L2S`).
+- Built structural EA analytics engine (`tools/vcm_org.py`) quantifying Cross-Unit Handoffs, Matrix Dual-Reporting Tension, Centralization Index (Hub DACI Approvals), Delegation Escalation Depth, IT-to-Operating-Model Alignment Diagnostics, and Blast Radius Containment.
+- Extended `validate_and_build.py` (`--org-model`), `export_diagram.py` (`diagram_org_topology.mmd`, `diagram_org_analysis.md`), `simulate_scenario.py` (`--org-model`, `--compare-org-models`), and `templates/visualizer_template.html` (interactive `🏢 Org Topology` tab & Org Structure Lens in Scenario Stress-Test).
+- Architecture Governance: [ADR-0011](docs/decisions/0011-organizational-structure-topology-dimension.md).
+- Automated test suite expanded to 41 passing tests (`tests/test_org_structure.py`).
 
 ### Phase 9: Headless REST API & Web Application
 **Status**: 🔮 **Planned** (Target Release: **v2.0.0**)

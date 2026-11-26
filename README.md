@@ -15,8 +15,10 @@ Designed to adapt the multi-tiered detail engine from the **WorldBuild** archite
 ├── ROADMAP.md                          # Master implementation plan & strategic release roadmap
 ├── CHANGELOG.md                        # Versioned change history & release log
 ├── GEMINI.md                           # Agent instructions, LOD invariants & execution commands
+├── .agents/skills/                     # Workspace Antigravity skills for EA modeling workflows
+│   └── value-chain-ea-modeling/SKILL.md
 ├── docs/
-│   ├── decisions/                      # Architecture Decision Records (ADRs 0001 - 0010)
+│   ├── decisions/                      # Architecture Decision Records (ADRs 0001 - 0011)
 │   │   ├── 0001-worldbuild-architecture-adaptation.md
 │   │   ├── 0002-s2p-lifecycle-taxonomy-design.md
 │   │   ├── 0003-o2c-lifecycle-taxonomy-design.md
@@ -26,22 +28,29 @@ Designed to adapt the multi-tiered detail engine from the **WorldBuild** archite
 │   │   ├── 0007-industry-profiles-architecture.md
 │   │   ├── 0008-professional-services-taxonomy.md
 │   │   ├── 0009-healthcare-operating-model-taxonomy.md
-│   │   └── 0010-financial-services-operating-model-taxonomy.md
+│   │   ├── 0010-financial-services-operating-model-taxonomy.md
+│   │   └── 0011-organizational-structure-topology-dimension.md
 │   ├── architecture/                   # Enterprise Architecture Deep Dives
 │   │   ├── enterprise-value-chain-architecture.md # End-to-end integration across all 11 lifecycles
-│   │   └── governance-raci-daci.md     # Dual RACI vs. DACI & Single Approver governance
+│   │   └── governance-raci-daci.md     # Dual RACI vs. DACI, Single Approver & Org Topology
 │   ├── guides/                         # Practitioner & Authoring Guides
 │   │   ├── authoring-elements-and-lifecycles.md # Modeling guide for EA architects
-│   │   └── quantitative-scenario-simulation.md  # Queueing math & multi-shock modeling
+│   │   └── quantitative-scenario-simulation.md  # Queueing math, multi-shock & org blast-radius modeling
 │   └── reference/                      # Engine CLI Reference
 │       └── cli-tooling-reference.md    # CLI syntax, arguments, flags & output schemas
 ├── schema/                             # JSON Schemas enforcing metadata & frontmatter validation
 │   ├── value_chain_element.schema.json # Element frontmatter validation schema (RACI & DACI)
 │   ├── lifecycle_manifest.schema.json  # Lifecycle blueprint validation schema
-│   ├── asset_hierarchy.schema.json     # System asset node validation schema
+│   ├── asset_hierarchy.schema.json     # System asset node & deployment scope schema
 │   ├── scenario_simulation.schema.json # Scenario simulation payload schema
 │   ├── profile_manifest.schema.json    # Industry profile definition schema
-│   └── profile_patch.schema.json       # Cross-layer profile patch schema
+│   ├── profile_patch.schema.json       # Cross-layer profile patch schema
+│   └── org_structure.schema.json       # Organizational structure archetype validation schema
+├── org_models/                         # Orthogonal Organizational Structure Archetypes
+│   ├── top_down.json                   # Top-Down Centralized Hierarchy
+│   ├── matrix.json                     # Matrix Dual-Reporting Organization
+│   ├── hub_spoke.json                  # Hub-and-Spoke Federated Model
+│   └── hybrid.json                     # Hybrid Operating Model (GBS Core + Federated/Matrix Edge)
 ├── profiles/                           # Layered Industry Taxonomy Overlays
 │   ├── core/                           # Base back-office capabilities (S2P, R2R, H2R)
 │   │   ├── elements/                   # Core process steps, streams, policies, data entities
@@ -93,9 +102,10 @@ Designed to adapt the multi-tiered detail engine from the **WorldBuild** archite
 │   └── financial_services/             # Compiled artifacts for Financial Services profile
 └── tools/                              # Validation, Visualization & Simulation CLI Tooling
     ├── vcm_profiles.py                 # Profile inheritance, patch merging & collision loader
+    ├── vcm_org.py                      # Organizational structure topology, IT alignment & blast-radius engine
     ├── validate_and_build.py           # Model validator, graph linker & multi-profile compiler
     ├── export_diagram.py               # Data-driven Mermaid diagram & visualizer builder
-    ├── simulate_scenario.py            # Quantitative scenario simulation engine
+    ├── simulate_scenario.py            # Quantitative & topology-aware scenario simulation engine
     ├── new_profile.py                  # Scaffolding generator for new industry overlays
     └── import_custom_profile.py        # Importer for Browser Designer Studio (.vcm.json) bundles
 ```
@@ -115,7 +125,7 @@ A comprehensive enterprise documentation suite is available in the [`docs/`](doc
 | **Practitioner Guide** | [Quantitative Scenario Simulation](docs/guides/quantitative-scenario-simulation.md) | Disruption shock mechanics; Kingman queueing math & bottleneck shifts; multi-shock modifier modeling; interpreting sensitivity reports. |
 | **Technical Reference** | [CLI Tooling & Engine Reference](docs/reference/cli-tooling-reference.md) | Exhaustive parameter, flag, and output schema reference for `validate_and_build.py`, `export_diagram.py`, `simulate_scenario.py`, `new_profile.py`, and `import_custom_profile.py`. |
 | **Strategic Roadmap** | [Master Implementation Plan](ROADMAP.md) | Multi-phase strategic roadmap from Core Financial Triad to H2R, P2M, Multi-Industry Profiles, Professional Services, Healthcare, and Interactive Designer Studio. |
-| **Decisions (ADRs)** | [Architecture Decision Records](docs/decisions/) | ADR-0001 through ADR-0009 documenting all lifecycle, framework, and profile governance decisions. |
+| **Decisions (ADRs)** | [Architecture Decision Records](docs/decisions/) | ADR-0001 through ADR-0011 documenting all lifecycle, framework, profile, and organizational topology governance decisions. |
 
 ---
 
@@ -143,9 +153,24 @@ The engine supports two complementary governance matrices across all lifecycles:
 
 ---
 
+## 🏢 Organizational Structure & Operating Model Topology
+
+Alongside industry profiles, the engine layers an orthogonal **Organizational Structure Topology** dimension (`org_models/`, [ADR-0011](docs/decisions/0011-organizational-structure-topology-dimension.md)) onto any profile without duplicating industry files:
+
+| Archetype ID | Operating Model | Core Trade-Offs Modeled |
+| :--- | :--- | :--- |
+| **`top_down`** | **Top-Down Centralized Hierarchy** | Economies of scale & tight corporate control vs. vertical escalation latency and 100% single-point blast radius. |
+| **`matrix`** | **Matrix Dual-Reporting Organization** | Functional CoEs intersecting Commercial/Delivery lines; surfaces dotted-line consensus overhead and split-line tension. |
+| **`hub_spoke`** | **Hub-and-Spoke Federated Model** | Lean Corporate Policy Hub + autonomous regional spokes ($1/N$ outage containment) vs. unit cost replication and IT fragmentation. |
+| **`hybrid`** | **Hybrid (GBS Core + Federated/Matrix Edge)** | Centralized Global Business Services for `S2P`/`R2R`/`H2R`/`RCM`, federated spokes for `P2M`/`O2C`/`P2D`, and matrix pods for `L2C`/`E2C`. |
+
+Inspect interactive 4-archetype comparisons in the **`🏢 Org Topology`** tab of `value_chain_visualizer.html` or run side-by-side disruption stress tests via `simulate_scenario.py --compare-org-models`.
+
+---
+
 ## 🔄 Supported Business Lifecycles
 
-The engine models 9 enterprise lifecycles across horizontal and industry-specific profiles:
+The engine models 11 enterprise lifecycles across horizontal and industry-specific profiles:
 
 ### 1. Source to Pay (S2P) — Core Back-Office
 Covers end-to-end strategic procurement from spend analysis to bank disbursement:
@@ -251,10 +276,12 @@ Execute the build engine whenever elements, roles, assets, or policies are modif
 # Validate and build all profiles and update landing dashboard:
 uv run tools/validate_and_build.py --profile ALL
 
-# Or target a specific profile:
+# Or target a specific profile & organizational archetype (top_down, matrix, hub_spoke, hybrid):
+uv run tools/validate_and_build.py --profile manufacturing --org-model hybrid
+uv run tools/validate_and_build.py --profile manufacturing --org-model matrix
 uv run tools/validate_and_build.py --profile healthcare
 uv run tools/validate_and_build.py --profile professional_services
-uv run tools/validate_and_build.py --profile manufacturing
+uv run tools/validate_and_build.py --profile financial_services
 uv run tools/validate_and_build.py --profile core
 ```
 
@@ -301,6 +328,10 @@ uv run tools/simulate_scenario.py --profile core scenario_payroll_outage_surge
 uv run tools/simulate_scenario.py --profile manufacturing scenario_erp_outage
 uv run tools/simulate_scenario.py --profile professional_services scenario_erp_outage
 uv run tools/simulate_scenario.py --profile healthcare scenario_erp_outage
+
+# Organizational Structure Side-by-Side Comparison (Top-Down vs Matrix vs Hub-and-Spoke vs Hybrid):
+uv run tools/simulate_scenario.py --profile manufacturing --compare-org-models scenario_credit_hold_surge
+uv run tools/simulate_scenario.py --profile financial_services --org-model hub_spoke scenario_sanctions_screening_alert_surge
 ```
 
 ### 4. Scaffold New Industry Overlays & Import Studio Bundles
@@ -328,5 +359,6 @@ Managed under Architecture Decision Records in `docs/decisions/`:
 - **ADR-0008**: Professional Services (L2C / E2C) Operating Model & PSA Integration
 - **ADR-0009**: Healthcare Provider & Clinical Systems (P2D / RCM) Operating Model Taxonomy
 - **ADR-0010**: Financial Services & Banking (C2A / L2S) Operating Model Taxonomy
+- **ADR-0011**: Organizational Structure & Operating Model Topology Dimension (`top_down`, `matrix`, `hub_spoke`, `hybrid`)
 
 All releases and historical changes are tracked in [`CHANGELOG.md`](CHANGELOG.md).

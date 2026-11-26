@@ -5,6 +5,22 @@ All notable changes to the Enterprise Value Chain Modeling Engine repository wil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-11-25
+
+### Added
+- **Organizational Structure & Operating Model Topology Dimension (`org_models/`)**:
+  - **JSON Schema (`schema/org_structure.schema.json`)**: Enforces organizational unit tiers (`corporate_hub`, `shared_services_hub`, `functional_dept`, `regional_spoke`, `delivery_pod`, `external`), solid/dotted reporting hierarchy invariants, role-to-unit mapping rules, per-lifecycle governance modes, asset scope expectations, and structural overhead parameters.
+  - **Four Canonical Enterprise Archetypes**: Shipped `org_models/top_down.json` (Top-Down Centralized Hierarchy), `org_models/matrix.json` (Matrix Dual-Reporting Organization), `org_models/hub_spoke.json` (Hub-and-Spoke Federated Model), and `org_models/hybrid.json` (Hybrid Operating Model: Centralized GBS Core + Federated/Matrix Edge).
+  - **Structural EA Analytics Engine (`tools/vcm_org.py`)**: Computes Cross-Boundary Handoffs, Matrix Dual-Reporting Tension, Centralization Index (Hub/Singleton DACI Approvals), Delegation of Authority (DoA) Escalation Hops, IT-to-Operating-Model Alignment Diagnostics, Blast Radius Containment ($1/N$ spoke isolation vs. 100% Hub blast radius), Mermaid Org Topology graphs, and topology-adjusted scenario simulations.
+  - **CLI Tooling Integration**:
+    - `tools/validate_and_build.py`: Added `--org-model` and `--org-models-root` flags, org-model schema & cycle validation, compiled `org_analyses` in `knowledge_graph.json`, and organizational operating-model context appended to `llm_context_<lifecycle>.md`.
+    - `tools/export_diagram.py`: Added `--org-model`, generating `diagram_org_topology.mmd`, `diagram_org_analysis.md`, and embedding all 4 archetypes into `value_chain_visualizer.html`.
+    - `tools/simulate_scenario.py`: Added `--org-model <id>` and `--compare-org-models` for side-by-side 4-archetype resilience and blast-radius comparisons while preserving 100% baseline parity when invoked without flags.
+  - **Interactive Visualizer (`templates/visualizer_template.html`)**: Added the **`🏢 Org Topology`** tab (live archetype switcher, 4-archetype EA comparison table, live Mermaid Org Hierarchy & Handoff Map, Org Unit cards, and IT-Org Alignment alerts) and an **Org Structure Lens** selector + Blast Radius KPI in the Scenario Stress-Test tab.
+  - **Backwards-Compatible Role & Asset Extensions**: Added optional `deployment_scope` and `owner_org_unit` to `schema/asset_hierarchy.schema.json` and `templates/asset_template.md`, and optional `org_unit`, `secondary_org_unit`, and `reports_to` frontmatter to `templates/role_template.md`.
+  - **Workspace Agent Skill (`.agents/skills/value-chain-ea-modeling/SKILL.md`)**: Added a version-controlled Antigravity workspace skill covering profile overlays, dual RACI/DACI guardrails, organizational topology analysis, and simulation workflows.
+  - **Architecture Governance & Automated Tests**: Added [ADR-0011](docs/decisions/0011-organizational-structure-topology-dimension.md) and `tests/test_org_structure.py`, expanding the test suite to 41 passing tests.
+
 ## [1.12.0] - 2026-10-25
 
 ### Added

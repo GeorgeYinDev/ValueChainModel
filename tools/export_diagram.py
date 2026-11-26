@@ -19,6 +19,13 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
+from tools.vcm_org import (
+    DEFAULT_ORG_MODEL,
+    analyze_org_topology,
+    generate_mermaid_org_topology,
+    generate_org_analysis_markdown,
+    load_all_org_models,
+)
 from tools.vcm_profiles import resolve_profile
 
 
@@ -633,7 +640,11 @@ def generate_interactive_html(
     role_titles: dict[str, str],
     mermaid_flow: str,
     mermaid_raci: str,
-    mermaid_assets: str
+    mermaid_assets: str,
+    org_models: dict[str, Any] | None = None,
+    org_analyses: dict[str, Any] | None = None,
+    active_org_model: str = DEFAULT_ORG_MODEL,
+    mermaid_org_topologies: dict[str, str] | None = None,
 ) -> str:
     """Loads HTML template and injects dynamic JSON datasets and Mermaid graphs."""
     tmpl_file = root / "templates" / "visualizer_template.html"
@@ -666,6 +677,10 @@ def generate_interactive_html(
         f"  const mermaidFlows = {json.dumps(mermaid_flows_dict)};\n"
         f"  const mermaidRaci = {json.dumps(mermaid_raci_dict)};\n"
         f"  const mermaidAssets = {json.dumps(mermaid_assets)};\n"
+        f"  const orgModels = {json.dumps(org_models or {})};\n"
+        f"  const orgAnalyses = {json.dumps(org_analyses or {})};\n"
+        f"  const activeOrgModelDefault = {json.dumps(active_org_model)};\n"
+        f"  const mermaidOrgTopologies = {json.dumps(mermaid_org_topologies or {})};\n"
     )
 
     prof_id = kg_data.get("profile", {}).get("profile_id", "manufacturing")
@@ -683,6 +698,7 @@ def main():
     parser = argparse.ArgumentParser(description="Export Mermaid & Interactive HTML Value Chain Diagrams")
     parser.add_argument("--profile", default="manufacturing", help="Industry profile")
     parser.add_argument("--profiles-root", default="profiles", help="Path to profiles directory")
+    parser.add_argument("--org-model", default=None, help="Active organizational structure archetype")
     parser.add_argument("--lifecycle", default="S2P", help="Lifecycle ID to filter (e.g. S2P, O2C, ALL)")
     parser.add_argument("--format", default="all", choices=["mermaid", "markdown", "html", "all"], help="Export format")
     parser.add_argument("--output-dir", default="index", help="Output directory path")
@@ -706,17 +722,17 @@ def main():
                     if manifest.get("profile_id") != "core":
                         profiles.append(manifest.get("profile_id"))
         for p in profiles:
-            subprocess.run(
-                [
-                    "uv", "run", __file__,
-                    "--profile", p,
-                    "--profiles-root", str(profiles_root),
-                    "--lifecycle", args.lifecycle,
-                    "--format", args.format,
-                    "--output-dir", str(output_base),
-                ],
-                check=False,
-            )
+            cmd = [
+                "uv", "run", __file__,
+                "--profile", p,
+                "--profiles-root", str(profiles_root),
+                "--lifecycle", args.lifecycle,
+                "--format", args.format,
+                "--output-dir", str(output_base),
+            ]
+            if args.org_model:
+                cmd.extend(["--org-model", args.org_model])
+            subprocess.run(cmd, check=False)
         sys.exit(0)
 
     out_dir = output_base / args.profile
@@ -730,6 +746,23 @@ def main():
     print(f"Export Format    : {args.format}\n")
 
     kg_data, lifecycles, scenarios, role_titles = load_data(root, args.profile, output_base, profiles_root)
+
+    # Resolve org structure models & analyses (use compiled KG data or load from org_models/)
+    org_models = kg_data.get("org_models") or load_all_org_models(root / "org_models", schema_dir=root / "schema")
+    active_org_model = args.org_model or kg_data.get("active_org_model") or DEFAULT_ORG_MODEL
+    if org_models and active_org_model not in org_models:
+        active_org_model = next(iter(org_models.keys()))
+
+    org_analyses = {}
+    mermaid_org_topologies = {}
+    for oid, om in org_models.items():
+        if args.lifecycle == "ALL" and isinstance(kg_data.get("org_analyses"), dict) and oid in kg_data["org_analyses"]:
+            org_analyses[oid] = kg_data["org_analyses"][oid]
+        else:
+            org_analyses[oid] = analyze_org_topology(kg_data, om, lifecycle_id=args.lifecycle)
+        mermaid_org_topologies[oid] = generate_mermaid_org_topology(org_analyses[oid], om)
+
+    mermaid_org_active = mermaid_org_topologies.get(active_org_model, "")
 
     # 1. Generate Mermaid Diagrams
     mermaid_flow = generate_mermaid_process_flow(args.lifecycle, kg_data, lifecycles)
@@ -755,6 +788,11 @@ def main():
         asset_mmd_file.write_text(mermaid_assets, encoding="utf-8")
         print(f"[+] Exported Mermaid Asset Topology: {_display_path(asset_mmd_file, root)}")
 
+        if mermaid_org_active:
+            org_mmd_file = out_dir / "diagram_org_topology.mmd"
+            org_mmd_file.write_text(mermaid_org_active, encoding="utf-8")
+            print(f"[+] Exported Mermaid Org Topology ({active_org_model}): {_display_path(org_mmd_file, root)}")
+
     # 2. Generate Markdown RACI/DACI Matrices & Consolidated Diagrams Summary
     if args.format in ["markdown", "all"]:
         raci_md = generate_raci_matrix_markdown(args.lifecycle, kg_data, role_titles)
@@ -766,6 +804,13 @@ def main():
         daci_md_file = out_dir / "diagram_daci_matrix.md"
         daci_md_file.write_text(daci_md, encoding="utf-8")
         print(f"[+] Exported DACI Decision Matrix  : {_display_path(daci_md_file, root)}")
+
+        org_md = ""
+        if org_analyses:
+            org_md = generate_org_analysis_markdown(kg_data, org_analyses, active_org_model)
+            org_md_file = out_dir / "diagram_org_analysis.md"
+            org_md_file.write_text(org_md, encoding="utf-8")
+            print(f"[+] Exported Org Structure Analysis: {_display_path(org_md_file, root)}")
 
         summary_md = f"""# Enterprise Value Chain Diagrams Summary [{args.lifecycle}]
 
@@ -801,6 +846,15 @@ Auto-generated visualization pack compiled from validated knowledge graph index.
 
 ## 5. DACI Decision Authority Grid
 {daci_md}
+
+---
+
+## 6. Organizational Structure & Operating Model Topology ({active_org_model})
+```mermaid
+{mermaid_org_active}
+```
+
+{org_md}
 """
         summary_md_file = out_dir / "diagrams_summary.md"
         summary_md_file.write_text(summary_md, encoding="utf-8")
@@ -810,7 +864,11 @@ Auto-generated visualization pack compiled from validated knowledge graph index.
     if args.format in ["html", "all"]:
         html_content = generate_interactive_html(
             root, kg_data, lifecycles, scenarios, role_titles,
-            mermaid_flow, mermaid_raci, mermaid_assets
+            mermaid_flow, mermaid_raci, mermaid_assets,
+            org_models=org_models,
+            org_analyses=org_analyses,
+            active_org_model=active_org_model,
+            mermaid_org_topologies=mermaid_org_topologies,
         )
         html_file = out_dir / "value_chain_visualizer.html"
         html_file.write_text(html_content, encoding="utf-8")

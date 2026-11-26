@@ -9,12 +9,14 @@ Welcome to the **Enterprise Value Chain Modeling Engine**, a composable, schema-
 ```
 .
 ├── ROADMAP.md              # Strategic product roadmap & master implementation plan
+├── .agents/skills/         # Workspace Antigravity skill (value-chain-ea-modeling)
 ├── docs/                   # Architecture, practitioner guides, CLI reference & ADRs
 │   ├── architecture/       # Core Financial Triad & Dual RACI/DACI governance
 │   ├── guides/             # Element authoring & quantitative simulation guides
 │   ├── reference/          # CLI tooling & engine syntax reference
-│   └── decisions/          # Architecture Decision Records (ADRs 0001 - 0009)
+│   └── decisions/          # Architecture Decision Records (ADRs 0001 - 0011)
 ├── schema/                 # JSON Schemas enforcing metadata & frontmatter validation
+├── org_models/             # Composable organizational structure archetypes (top_down, matrix, hub_spoke, hybrid)
 ├── profiles/               # Industry-specific taxonomy overlays
 │   ├── core/               # Shared enterprise capabilities (S2P, R2R, H2R)
 │   ├── manufacturing/      # Discrete manufacturing overlays (P2M, O2C)
@@ -36,6 +38,7 @@ Welcome to the **Enterprise Value Chain Modeling Engine**, a composable, schema-
     ├── validate_and_build.py     # Validates graph integrity & compiles index
     ├── export_diagram.py         # Mermaid diagram & interactive visualizer generator
     ├── simulate_scenario.py      # Discrete-event & quantitative scenario simulator
+    ├── vcm_org.py                # Organizational structure topology & alignment engine
     ├── new_profile.py            # Scaffolds new industry profile overlays
     └── import_custom_profile.py  # Imports Browser Designer Studio (.vcm.json) bundles
 ```
@@ -59,12 +62,16 @@ Always run the validator after creating or modifying elements, roles, assets, or
 # Validate schemas, verify bi-directional relationships, and re-generate knowledge graph, prompt packs & visualizers
 uv run tools/validate_and_build.py --profile ALL
 
-# Or validate and build for a specific profile:
-uv run tools/validate_and_build.py --profile manufacturing
+# Or validate and build for a specific profile & organizational structure archetype (top_down, matrix, hub_spoke, hybrid):
+uv run tools/validate_and_build.py --profile manufacturing --org-model hybrid
+uv run tools/validate_and_build.py --profile manufacturing --org-model matrix
 uv run tools/validate_and_build.py --profile core
 uv run tools/validate_and_build.py --profile professional_services
 uv run tools/validate_and_build.py --profile healthcare
 uv run tools/validate_and_build.py --profile financial_services
+
+# Compare any disruption scenario side-by-side across all 4 organizational archetypes:
+uv run tools/simulate_scenario.py --profile manufacturing --compare-org-models scenario_credit_hold_surge
 
 # Import a custom profile overlay bundle exported from the Browser Designer Studio:
 uv run tools/import_custom_profile.py path/to/custom_profile.vcm.json

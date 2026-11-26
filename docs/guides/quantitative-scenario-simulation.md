@@ -162,3 +162,23 @@ The engine writes an executive report to `index/<profile>/simulation_report_<sce
   - Highlights process steps exceeding baseline lead times with `🔥 +X%` badges.
   - Highlights steps experiencing unit cost inflation with `💸 +X%` badges.
   - Identifies which step becomes the critical-path bottleneck under shock conditions.
+
+---
+
+## 8. Organizational Structure Topology & Blast-Radius Modeling
+
+Passing `--org-model <archetype>` or `--compare-org-models` layers graph-derived organizational structure dynamics (`tools/vcm_org.py`, [ADR-0011](../decisions/0011-organizational-structure-topology-dimension.md)) onto any scenario without altering pure baseline parity:
+
+1. **Structural Overhead Latency**:
+   $$T_{\text{struct}}(e) = (\text{Handoffs}(e) \cdot h_{\text{handoff}}) + (\mathbb{I}_{\text{matrix}}(e) \cdot h_{\text{dotted}}) + (\text{EscHops}(e) \cdot h_{\text{esc}})$$
+   Under disruption stress, rework error spikes amplify structural overhead proportionally via $(1 + \epsilon_{\text{shocked}}) / (1 + \epsilon_{\text{baseline}})$.
+2. **Replication & Coordination Cost**:
+   $$C_{\text{org}}(e) = (C_{\text{effective}}(e) \cdot f_{\text{replication}}) + (\text{Handoffs}(e) \cdot c_{\text{handoff}})$$
+3. **Blast Radius Containment**:
+   - Disrupted steps/assets residing in a singleton corporate/GBS Hub (`unit_count = 1`) expose **100%** of enterprise volume.
+   - Disrupted steps contained inside replicated federated Spokes (`unit_count = N`) without a Hub asset outage expose localized **$1/N$** volume (e.g., **25%** across 4 regional spokes), producing a **Weighted Enterprise Impact** metric for operating-model resilience comparisons.
+
+```bash
+# Side-by-side comparison across Top-Down, Matrix, Hub-and-Spoke, and Hybrid
+uv run tools/simulate_scenario.py --profile manufacturing --compare-org-models scenario_credit_hold_surge
+```

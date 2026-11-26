@@ -25,6 +25,11 @@
       "enum": ["operational", "degraded", "outage", "maintenance"]
     },
     "sla_uptime_percent": { "type": "number" },
-    "capacity_max_tps": { "type": "number" }
+    "capacity_max_tps": { "type": "number" },
+    "deployment_scope": {
+      "type": "string",
+      "enum": ["centralized_hub", "federated_spoke", "hybrid"]
+    },
+    "owner_org_unit": { "type": ["string", "null"] }
   }
 }

@@ -575,6 +575,7 @@
 <nav class="tabs">
   <button class="tab-btn active" data-tab="tab-pipeline" onclick="switchTab('tab-pipeline', this)">🔀 Process Flow</button>
   <button class="tab-btn" data-tab="tab-raci" onclick="switchTab('tab-raci', this)">👥 Governance (RACI / DACI)</button>
+  <button class="tab-btn" data-tab="tab-org" onclick="switchTab('tab-org', this)">🏢 Org Topology</button>
   <button class="tab-btn" data-tab="tab-assets" onclick="switchTab('tab-assets', this)">💻 System Assets</button>
   <button class="tab-btn" data-tab="tab-simulation" onclick="switchTab('tab-simulation', this)">⚡ Scenario Stress-Test</button>
   <button class="tab-btn" data-tab="tab-mermaid" onclick="switchTab('tab-mermaid', this)">📐 Live Mermaid Graph</button>
@@ -621,6 +622,58 @@
     </div>
   </section>
 
+  <!-- 2.5 Organizational Structure & Topology Tab -->
+  <section id="tab-org" class="section-content">
+    <div class="controls-bar">
+      <div class="filter-group">
+        <label style="font-size: 13px; font-weight: 600; color: var(--accent-blue);">Operating Model Archetype:</label>
+        <div id="orgModelButtons" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+      </div>
+      <div id="orgModelDescription" style="font-size: 13px; color: var(--text-muted); max-width: 680px;"></div>
+    </div>
+
+    <div class="controls-bar" style="background: rgba(31, 41, 55, 0.4); justify-content: space-around;" id="orgKpiStrip"></div>
+
+    <div class="mermaid-box" style="margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="color: var(--accent-blue);">4-Archetype Operating Model EA Comparison</h3>
+        <span style="font-size: 12px; color: var(--text-muted);">Click any archetype button above to inspect its topology</span>
+      </div>
+      <div class="table-container">
+        <table class="raci-table" id="orgComparisonTable">
+          <thead>
+            <tr>
+              <th>Org Structure Archetype</th>
+              <th>Cross-Unit Handoffs</th>
+              <th>Matrix Tension</th>
+              <th>Centralization (Hub DACI A)</th>
+              <th>DoA Escalations</th>
+              <th>Single-Point Hub Exposure</th>
+              <th>IT-Org Warnings</th>
+              <th>Structural Overhead</th>
+            </tr>
+          </thead>
+          <tbody id="orgComparisonBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mermaid-box" style="margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: var(--accent-purple);">Organizational Unit Hierarchy &amp; Cross-Boundary Handoff Map</h3>
+        <span id="orgMermaidBadge" style="font-size: 12px; color: var(--text-muted); font-family: monospace;"></span>
+      </div>
+      <div id="orgMermaidContainer" style="min-height: 200px; overflow-x: auto;"></div>
+    </div>
+
+    <div class="pipeline-grid" id="orgUnitsGrid" style="margin-bottom: 20px;"></div>
+
+    <div class="mermaid-box">
+      <h3 style="color: var(--accent-amber); margin-bottom: 12px;">IT-to-Operating-Model Alignment Diagnostics</h3>
+      <div id="orgItAlignmentList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+  </section>
+
   <!-- 3. System Assets Tab -->
   <section id="tab-assets" class="section-content">
     <div class="pipeline-grid" id="assetsGrid"></div>
@@ -633,6 +686,10 @@
         <label for="selectScenario" style="font-size: 13px; font-weight: 600; color: var(--accent-amber);">Select Operational Scenario:</label>
         <select id="selectScenario" onchange="applyScenario()">
           <option value="baseline">Baseline (Normal Operations)</option>
+        </select>
+        <label for="simOrgModelSelector" style="font-size: 13px; font-weight: 600; color: var(--accent-purple); margin-left: 8px;">Org Structure Lens:</label>
+        <select id="simOrgModelSelector" onchange="applyScenario()">
+          <option value="none">Pure Process (No Org Overhead)</option>
         </select>
       </div>
       <div id="scenarioDescription" style="font-size: 13px; color: var(--text-muted); max-width: 600px;"></div>
@@ -649,6 +706,10 @@
       <div style="text-align: center;">
         <span style="font-size: 12px; color: var(--text-muted);">Primary Bottleneck Step</span>
         <div id="simBottleneck" style="font-size: 16px; font-weight: 700; color: var(--accent-amber); font-family: 'JetBrains Mono';">--</div>
+      </div>
+      <div style="text-align: center;">
+        <span style="font-size: 12px; color: var(--text-muted);">Blast Radius Exposure</span>
+        <div id="simBlastRadius" style="font-size: 18px; font-weight: 700; color: var(--accent-purple); font-family: 'JetBrains Mono';">100.0%</div>
       </div>
     </div>
     <div id="simPipelineGrid" class="pipeline-grid" style="margin-top: 20px;"></div>
@@ -996,12 +1057,17 @@
 
   let activeShockMap = {};
   let currentMatrixModel = 'RACI';
+  let currentOrgModelId = (typeof activeOrgModelDefault !== 'undefined' && activeOrgModelDefault) ? activeOrgModelDefault : 'hybrid';
   let mermaidRenderCounter = 0;
 
   window.onMermaidReady = function() {
     const mermaidTab = document.getElementById("tab-mermaid");
     if (mermaidTab && mermaidTab.classList.contains("active")) {
       renderMermaidTab();
+    }
+    const orgTab = document.getElementById("tab-org");
+    if (orgTab && orgTab.classList.contains("active")) {
+      renderOrgMermaid();
     }
   };
 
@@ -1387,6 +1453,7 @@
     populateLifecycleDropdowns();
     renderPipeline();
     renderRaciTable();
+    renderOrgTopologyTab();
     renderAssets();
     applyScenario();
     refreshStudioSelectors();
@@ -1410,6 +1477,19 @@
       scSelect.appendChild(opt);
     });
 
+    const simOrgSel = document.getElementById("simOrgModelSelector");
+    if (simOrgSel && typeof orgModels !== 'undefined') {
+      simOrgSel.innerHTML = '<option value="none">Pure Process (No Org Overhead)</option>';
+      const orderedIds = ["top_down", "matrix", "hub_spoke", "hybrid"].filter(id => orgModels[id]);
+      Object.keys(orgModels).sort().forEach(id => { if (!orderedIds.includes(id)) orderedIds.push(id); });
+      orderedIds.forEach(id => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.innerText = orgModels[id].name || id;
+        simOrgSel.appendChild(opt);
+      });
+    }
+
     refreshAllViews();
     const firstStep = Object.keys(elements).sort().find(k => elements[k].type === "process_step");
     if (firstStep) loadStepIntoEditor(firstStep);
@@ -1427,6 +1507,9 @@
     document.getElementById(tabId).classList.add("active");
     if (tabId === 'tab-mermaid') {
       renderMermaidTab();
+    } else if (tabId === 'tab-org') {
+      renderOrgTopologyTab();
+      renderOrgMermaid();
     } else if (tabId === 'tab-designer') {
       validateStudioGovernance();
     }
@@ -1589,6 +1672,125 @@
     });
   }
 
+  function selectOrgModel(orgId) {
+    currentOrgModelId = orgId;
+    renderOrgTopologyTab();
+    renderOrgMermaid();
+  }
+
+  async function renderOrgMermaid() {
+    const container = document.getElementById("orgMermaidContainer");
+    const badge = document.getElementById("orgMermaidBadge");
+    if (!container || typeof mermaidOrgTopologies === 'undefined') return;
+    const code = mermaidOrgTopologies[currentOrgModelId] || "";
+    if (badge) badge.innerText = `Archetype: ${currentOrgModelId}`;
+    if (!code) {
+      container.innerHTML = '<div style="color: var(--text-muted); font-size: 13px;">No organizational topology graph available.</div>';
+      return;
+    }
+    if (!window.mermaid) {
+      container.innerHTML = `<pre style="font-size: 11px; color: var(--text-muted);">${code}</pre>`;
+      return;
+    }
+    try {
+      mermaidRenderCounter += 1;
+      const { svg } = await window.mermaid.render(`orgTopo_${mermaidRenderCounter}`, code);
+      container.innerHTML = svg;
+    } catch (err) {
+      container.innerHTML = `<pre style="font-size: 11px; color: var(--accent-red);">Mermaid render error: ${err.message}</pre>`;
+    }
+  }
+
+  function renderOrgTopologyTab() {
+    if (typeof orgAnalyses === 'undefined' || !orgAnalyses || Object.keys(orgAnalyses).length === 0) return;
+    const orderedIds = ["top_down", "matrix", "hub_spoke", "hybrid"].filter(id => orgAnalyses[id]);
+    Object.keys(orgAnalyses).sort().forEach(id => { if (!orderedIds.includes(id)) orderedIds.push(id); });
+    if (!orgAnalyses[currentOrgModelId]) currentOrgModelId = orderedIds[0];
+
+    const active = orgAnalyses[currentOrgModelId];
+    const btnsEl = document.getElementById("orgModelButtons");
+    if (btnsEl) {
+      btnsEl.innerHTML = orderedIds.map(id => {
+        const a = orgAnalyses[id];
+        const isAct = id === currentOrgModelId;
+        return `<button class="tab-btn ${isAct ? 'active' : ''}" style="padding: 6px 14px; border-radius: 6px;" onclick="selectOrgModel('${id}')">${a.name}</button>`;
+      }).join("");
+    }
+
+    const descEl = document.getElementById("orgModelDescription");
+    if (descEl) descEl.innerText = active.description || "";
+
+    const m = active.metrics || {};
+    const kpiStrip = document.getElementById("orgKpiStrip");
+    if (kpiStrip) {
+      kpiStrip.innerHTML = `
+        <div style="text-align:center;"><span style="font-size:12px;color:var(--text-muted);">Cross-Unit Handoffs</span><div style="font-size:20px;font-weight:700;color:var(--accent-blue);font-family:'JetBrains Mono';">${m.cross_unit_handoffs ?? 0} <small style="font-size:12px;">(${m.cross_unit_handoff_ratio ?? 0}%)</small></div></div>
+        <div style="text-align:center;"><span style="font-size:12px;color:var(--text-muted);">Matrix Dual-Line Tension</span><div style="font-size:20px;font-weight:700;color:var(--accent-purple);font-family:'JetBrains Mono';">${m.matrix_tension_steps ?? 0} <small style="font-size:12px;">(${m.matrix_tension_pct ?? 0}%)</small></div></div>
+        <div style="text-align:center;"><span style="font-size:12px;color:var(--text-muted);">Centralization (Hub DACI A)</span><div style="font-size:20px;font-weight:700;color:var(--accent-amber);font-family:'JetBrains Mono';">${m.centralization_index_pct ?? 0}%</div></div>
+        <div style="text-align:center;"><span style="font-size:12px;color:var(--text-muted);">DoA Escalations</span><div style="font-size:20px;font-weight:700;color:var(--accent-red);font-family:'JetBrains Mono';">${m.delegation_escalations ?? 0} <small style="font-size:12px;">(${m.total_escalation_hops ?? 0} hops)</small></div></div>
+        <div style="text-align:center;"><span style="font-size:12px;color:var(--text-muted);">Single-Point Hub Exposure</span><div style="font-size:20px;font-weight:700;color:var(--accent-green);font-family:'JetBrains Mono';">${m.single_point_hub_exposure_pct ?? 0}%</div></div>
+        <div style="text-align:center;"><span style="font-size:12px;color:var(--text-muted);">Structural Overhead</span><div style="font-size:18px;font-weight:700;color:#e5e7eb;font-family:'JetBrains Mono';">+${m.structural_time_overhead_hours ?? 0}h / +$${(m.structural_cost_overhead_usd ?? 0).toFixed(0)}</div></div>
+      `;
+    }
+
+    const compBody = document.getElementById("orgComparisonBody");
+    if (compBody) {
+      compBody.innerHTML = orderedIds.map(id => {
+        const a = orgAnalyses[id];
+        const am = a.metrics || {};
+        const hl = id === currentOrgModelId ? 'style="background: rgba(56, 189, 248, 0.08);"' : '';
+        return `<tr ${hl}>
+          <td style="font-weight:600; color:${id === currentOrgModelId ? 'var(--accent-blue)' : '#e5e7eb'};">${a.name} <small style="color:var(--text-muted);">(${id})</small></td>
+          <td style="text-align:center;">${am.cross_unit_handoffs} (${am.cross_unit_handoff_ratio}%)</td>
+          <td style="text-align:center;">${am.matrix_tension_steps} (${am.matrix_tension_pct}%)</td>
+          <td style="text-align:center;">${am.centralization_index_pct}%</td>
+          <td style="text-align:center;">${am.delegation_escalations} (${am.total_escalation_hops}h)</td>
+          <td style="text-align:center;">${am.single_point_hub_exposure_pct}%</td>
+          <td style="text-align:center;">${am.it_alignment_warnings}</td>
+          <td style="text-align:center;">+${am.structural_time_overhead_hours}h / +$${(am.structural_cost_overhead_usd || 0).toFixed(0)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    const unitsGrid = document.getElementById("orgUnitsGrid");
+    if (unitsGrid) {
+      unitsGrid.innerHTML = (active.org_units || []).map(u => `
+        <div class="step-card">
+          <div class="step-num"><span>${(u.tier || '').toUpperCase()}</span><span style="color: var(--accent-amber);">Autonomy: ${(u.decision_autonomy || '').toUpperCase()}</span></div>
+          <div class="step-name">${u.name}</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">${u.description || ''}</div>
+          <div class="metric-row">
+            <div class="metric-item">Unit Count<div class="metric-val">${u.unit_count || 1}x</div></div>
+            <div class="metric-item">DoA Mult.<div class="metric-val">${(u.default_approval_limit_multiplier || 1.0).toFixed(2)}x</div></div>
+            <div class="metric-item">R-Steps<div class="metric-val">${u.r_step_count || 0}</div></div>
+            <div class="metric-item">DACI A<div class="metric-val">${u.daci_approver_count || 0}</div></div>
+          </div>
+          <div style="margin-top: 10px; font-size: 11px; color: var(--text-muted);">
+            <b>Assigned Roles (${(u.assigned_roles || []).length}):</b> ${(u.assigned_roles || []).map(r => roleTitles[r] || r).join(", ") || "None"}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const alignList = document.getElementById("orgItAlignmentList");
+    if (alignList) {
+      const findings = active.it_alignment_findings || [];
+      if (findings.length === 0) {
+        alignList.innerHTML = '<div style="color: var(--accent-green); font-size: 13px;">✅ No IT-to-Operating-Model structural misalignments detected for this archetype.</div>';
+      } else {
+        alignList.innerHTML = findings.map(f => {
+          const isWarn = f.severity === 'warning';
+          const border = isWarn ? 'var(--accent-amber)' : 'var(--accent-blue)';
+          const badge = isWarn ? '⚠️ WARNING' : 'ℹ️ INFO';
+          return `<div style="border-left: 3px solid ${border}; background: rgba(15, 23, 42, 0.7); padding: 10px 14px; border-radius: 6px; font-size: 13px;">
+            <div style="font-weight: 700; color: ${border}; margin-bottom: 4px;">${badge} &bull; ${f.issue_type} — <span style="font-family: monospace;">${f.asset_id}</span> (${f.asset_scope})</div>
+            <div style="color: #cbd5e1;">${f.detail}</div>
+          </div>`;
+        }).join("");
+      }
+    }
+  }
+
   function renderAssets() {
     const grid = document.getElementById("assetsGrid");
     grid.innerHTML = "";
@@ -1626,6 +1828,9 @@
 
   function applyScenario() {
     const scId = document.getElementById("selectScenario").value;
+    const simOrgId = document.getElementById("simOrgModelSelector")?.value || "none";
+    const activeOrgAnalysis = (simOrgId !== "none" && typeof orgAnalyses !== 'undefined') ? orgAnalyses[simOrgId] : null;
+    const activeOrgParams = activeOrgAnalysis ? (activeOrgAnalysis.structural_parameters || {}) : null;
     const descEl = document.getElementById("scenarioDescription");
     const grid = document.getElementById("simPipelineGrid");
     grid.innerHTML = "";
@@ -1650,6 +1855,7 @@
     let baseTime = 0.0, shockedTime = 0.0;
     let baseCost = 0.0, shockedCost = 0.0;
     let maxStepId = "", maxStepTime = 0.0;
+    let shockedBlastRadii = [];
 
     Object.keys(elements).sort().forEach(eid => {
       const elem = elements[eid];
@@ -1694,11 +1900,36 @@
         shockMsg = msgs.join(" | ");
       }
 
-      const effBaseTime = attrs.cycle_time * (1 + attrs.error_rate);
-      const effBaseCost = attrs.cost * (1 + attrs.error_rate);
+      let effBaseTime = attrs.cycle_time * (1 + attrs.error_rate);
+      let effBaseCost = attrs.cost * (1 + attrs.error_rate);
 
-      const effSTime = sTime * (1 + sErr);
-      const effSCost = sCost * (1 + sErr);
+      let effSTime = sTime * (1 + sErr);
+      let effSCost = sCost * (1 + sErr);
+
+      let orgUnitBadge = "";
+      if (activeOrgAnalysis && activeOrgParams) {
+        const stepDiag = (activeOrgAnalysis.step_diagnostics || {})[eid] || {};
+        const handoffs = stepDiag.incoming_cross_unit_handoffs || 0;
+        const hasTension = Boolean(stepDiag.has_matrix_tension);
+        const escHops = stepDiag.escalation_hops || 0;
+        const baseStructTime = (handoffs * (activeOrgParams.cross_unit_handoff_hours || 0))
+          + ((hasTension ? 1 : 0) * (activeOrgParams.dotted_line_coordination_hours || 0))
+          + (escHops * (activeOrgParams.escalation_hop_hours || 0));
+        const stressMult = isShocked ? ((1 + sErr) / (1 + attrs.error_rate)) : 1.0;
+        const shockStructTime = baseStructTime * stressMult;
+        const repFactor = activeOrgParams.replicated_unit_cost_factor || 1.0;
+        const handoffCost = activeOrgParams.coordination_cost_per_handoff_usd || 0;
+
+        effBaseTime += baseStructTime;
+        effSTime += shockStructTime;
+        effBaseCost = (effBaseCost * repFactor) + (handoffs * handoffCost);
+        effSCost = (effSCost * repFactor) + (handoffs * handoffCost * stressMult);
+
+        if (isShocked) {
+          shockedBlastRadii.push(stepDiag.blast_radius_pct ?? 100.0);
+        }
+        orgUnitBadge = `<div style="font-size:11px; color:var(--accent-purple); margin-top:6px;">🏢 ${stepDiag.r_unit_name || 'Unassigned'}${escHops > 0 ? ` • ⬆️ ${escHops} esc hop` : ''}${hasTension ? ' • 🔀 Matrix' : ''}</div>`;
+      }
 
       baseTime += effBaseTime;
       shockedTime += effSTime;
@@ -1715,6 +1946,7 @@
       card.innerHTML = `
         <div class="step-num"><span>Step Milestone</span><span>SLA: ${attrs.sla}h</span></div>
         <div class="step-name">${elem.name}</div>
+        ${orgUnitBadge}
         <div class="metric-row">
           <div class="metric-item">Lead Time<div class="metric-val" style="color: ${effSTime > effBaseTime ? 'var(--accent-red)' : '#e5e7eb'};">⏱ ${effSTime.toFixed(1)}h</div></div>
           <div class="metric-item">Unit Cost<div class="metric-val" style="color: ${effSCost > effBaseCost ? 'var(--accent-red)' : '#e5e7eb'};">💰 $${effSCost.toFixed(2)}</div></div>
@@ -1726,10 +1958,15 @@
 
     const timeDeltaPct = baseTime > 0 ? (((shockedTime - baseTime) / baseTime) * 100).toFixed(1) : "0.0";
     const costDeltaPct = baseCost > 0 ? (((shockedCost - baseCost) / baseCost) * 100).toFixed(1) : "0.0";
+    const blastRadius = activeOrgAnalysis
+      ? (shockedBlastRadii.length > 0 ? Math.max(...shockedBlastRadii) : (activeOrgAnalysis.metrics?.single_point_hub_exposure_pct ?? 100.0))
+      : 100.0;
 
     document.getElementById("simCycleTime").innerHTML = `${shockedTime.toFixed(1)}h <small style="font-size: 13px; color: ${shockedTime > baseTime ? 'var(--accent-red)' : 'var(--accent-green)'};">(+${timeDeltaPct}%)</small>`;
     document.getElementById("simCost").innerHTML = `$${shockedCost.toFixed(2)} <small style="font-size: 13px; color: ${shockedCost > baseCost ? 'var(--accent-red)' : 'var(--accent-green)'};">(+${costDeltaPct}%)</small>`;
     document.getElementById("simBottleneck").innerText = maxStepId ? `${maxStepId} (${maxStepTime.toFixed(1)}h)` : "--";
+    const brEl = document.getElementById("simBlastRadius");
+    if (brEl) brEl.innerText = `${blastRadius.toFixed(1)}%`;
   }
 
   function openModal(eid) {

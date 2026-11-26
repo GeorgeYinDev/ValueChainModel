@@ -39,11 +39,11 @@ python3 -m http.server 8080 --directory index
 Whenever you run [`tools/validate_and_build.py`](tools/validate_and_build.py) and [`tools/simulate_scenario.py`](tools/simulate_scenario.py) for a profile (`index/<profile>/`), the engine compiles:
 
 1. **Standalone Interactive Executive SPA (`value_chain_visualizer.html`)**
-   - A zero-dependency, offline-capable single HTML file you can email to stakeholders or attach to an Architecture Review Board (ARB) ticket. Includes interactive process flows, RACI swimlanes, IT asset topology graphs, a live scenario simulator, and the **`🎨 Designer Studio`**.
-2. **Governance & Audit Matrices (`diagram_raci_matrix.md` & `diagram_daci_matrix.md`)**
-   - Full 2D role-by-step grids, role touchpoint/workload distribution, **Key-Person Risk (Concentrated Approver)** flags ($\ge 5$ approvals), **Single Approver Rule** verification ($|A|=1$), and **Segregation of Duties (SoD)** conflict audits.
-3. **Architecture & Swimlane Mermaid Diagrams (`*.mmd` & `diagrams_summary.md`)**
-   - Data-driven Mermaid flowcharts (`diagram_process_flow_<lc>.mmd`, `diagram_raci_swimlanes_<lc>.mmd`, `diagram_system_architecture.mmd`) ready to paste into GitHub PRs, Confluence, Notion, or Backstage.
+   - A zero-dependency, offline-capable single HTML file you can email to stakeholders or attach to an Architecture Review Board (ARB) ticket. Includes interactive process flows, RACI swimlanes, **🏢 Org Topology** (4-archetype comparison across Top-Down, Matrix, Hub-and-Spoke, and Hybrid), IT asset topology graphs, a topology-aware scenario simulator, and the **`🎨 Designer Studio`**.
+2. **Governance, Org Topology & Audit Matrices (`diagram_raci_matrix.md`, `diagram_daci_matrix.md`, `diagram_org_analysis.md`)**
+   - Full 2D role-by-step grids, role touchpoint/workload distribution, **Key-Person Risk (Concentrated Approver)** flags ($\ge 5$ approvals), **Single Approver Rule** verification ($|A|=1$), **Segregation of Duties (SoD)** conflict audits, plus cross-archetype organizational structure metrics (Cross-Unit Handoffs, Matrix Tension, Centralization Index, DoA Escalations, and IT-Org Alignment warnings).
+3. **Architecture, Swimlane & Org Topology Mermaid Diagrams (`*.mmd` & `diagrams_summary.md`)**
+   - Data-driven Mermaid flowcharts (`diagram_process_flow_<lc>.mmd`, `diagram_raci_swimlanes_<lc>.mmd`, `diagram_system_architecture.mmd`, `diagram_org_topology.mmd`) ready to paste into GitHub PRs, Confluence, Notion, or Backstage.
 4. **Validated Enterprise Knowledge Graph (`knowledge_graph.json`)**
    - A single machine-readable JSON index of all resolved elements (across inherited layers and patches), roles, approval limits, IT assets, and graph edges.
 5. **Lifecycle LLM Context Blueprints (`llm_context_<lifecycle>.md`)**
@@ -158,6 +158,22 @@ Whenever you run [`tools/validate_and_build.py`](tools/validate_and_build.py) an
          weight: 1.0
    ```
 2. When you compile `--profile healthcare`, `s2p_006` automatically links into `p2d_004`, while `--profile core` remains 100% isolated and free of healthcare dependencies.
+
+---
+
+### Example 6: Compare Operating Models (Top-Down vs. Matrix vs. Hub-and-Spoke vs. Hybrid)
+**Goal**: Evaluate whether a Shared Services Hub, Matrix operating model, or Federated Hub-and-Spoke structure delivers better resilience, approval velocity, and IT alignment for your enterprise without duplicating any industry files.
+
+1. **Compile a profile under any organizational archetype (`top_down`, `matrix`, `hub_spoke`, `hybrid`)**:
+   ```bash
+   uv run tools/validate_and_build.py --profile manufacturing --org-model matrix
+   ```
+2. **Inspect the compiled 4-archetype EA diagnostics** in `index/manufacturing/diagram_org_analysis.md`, or open `index/manufacturing/value_chain_visualizer.html` and click the **`🏢 Org Topology`** tab to switch live between all 4 topologies.
+3. **Stress-test a disruption scenario side-by-side across all 4 organizational structures**:
+   ```bash
+   uv run tools/simulate_scenario.py --profile manufacturing --compare-org-models scenario_credit_hold_surge
+   ```
+   Review the resulting lead time, unit cost, escalation hops, and blast-radius containment ($1/N$ spoke isolation vs. 100% hub exposure) in `index/manufacturing/simulation_report_scenario_credit_hold_surge_org_comparison.md`.
 
 ---
 

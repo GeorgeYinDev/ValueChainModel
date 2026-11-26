@@ -149,3 +149,13 @@ Encompasses the holistic patient journey through acute care operations—from in
 - **Diagnostic Interoperability**: DICOM PACS and Laboratory Information System (`asset_pacs_lis_system`).
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `federated` (Owning Unit: `org_regional_ops_spokes`)
+- **Governance Rationale**: Site-autonomous inpatient care facilities with shared clinical EHR standards.
+- **Cross-Unit Handoffs**: `0` (0.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `0` steps (0.0%)
+- **Centralization Index (Hub DACI Approvals)**: `100.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `0.0%`

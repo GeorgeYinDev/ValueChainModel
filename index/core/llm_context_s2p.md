@@ -364,3 +364,13 @@ Encompasses the upstream strategic procurement lifecycle from initial demand ide
 4. `s2p_004_contracting_sla_negotiation`
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `centralized` (Owning Unit: `org_gbs_shared_services`)
+- **Governance Rationale**: GBS consolidates indirect spend, PO processing, and AP settlement.
+- **Cross-Unit Handoffs**: `0` (0.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `0` steps (0.0%)
+- **Centralization Index (Hub DACI Approvals)**: `100.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `100.0%`

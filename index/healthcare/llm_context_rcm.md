@@ -171,3 +171,13 @@ Translates clinical inpatient and outpatient encounters into reimbursable claims
 - **Core Financial System**: Enterprise Resource Planning General Ledger (`asset_erp_system`).
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `centralized` (Owning Unit: `org_gbs_shared_services`)
+- **Governance Rationale**: Centralized hospital revenue cycle hub maximizing clean-claim rates.
+- **Cross-Unit Handoffs**: `3` (60.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `3` steps (50.0%)
+- **Centralization Index (Hub DACI Approvals)**: `100.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `100.0%`

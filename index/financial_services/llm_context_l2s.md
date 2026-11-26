@@ -171,3 +171,13 @@ Governs the lifecycle of commercial and retail credit facilities from initial ap
 - **Loan Subledger & Treasury Rails**: `asset_core_banking_platform`, `asset_payment_gateway`
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `hub_governed` (Owning Unit: `org_corp_hq`)
+- **Governance Rationale**: Commercial pods originate, HQ underwrites, regional/GBS centers service.
+- **Cross-Unit Handoffs**: `2` (40.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `6` steps (100.0%)
+- **Centralization Index (Hub DACI Approvals)**: `100.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `100.0%`

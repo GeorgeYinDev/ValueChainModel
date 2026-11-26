@@ -110,3 +110,17 @@ $$\text{Workload}(r) = \sum_{e \in E} \left( R(r, e) + A(r, e) + C(r, e) + I(r, 
 - **Advisory (Consulted / Informed only)**: E.g., `role_internal_auditor`, `role_supplier`, `role_patient`.
 
 Detailed metrics and real-time workload heatmaps are auto-compiled into `index/<profile>/diagram_raci_matrix.md` and `index/<profile>/diagram_daci_matrix.md`.
+
+---
+
+## 5. Organizational Structure & Operating Model Topology (ADR-0011)
+
+Role-level RACI/DACI governance is layered with an orthogonal **Organizational Structure Topology** dimension (`org_models/`: `top_down`, `matrix`, `hub_spoke`, `hybrid`) compiled by `tools/vcm_org.py`:
+
+- **Cross-Boundary Handoffs**: Process flow edges (`feeds_into`, `triggers`) where the executing `Responsible (R)` role crosses between distinct internal organizational units.
+- **Matrix Dual-Reporting Tension**: Steps where `R` or `A` carry dotted-line reporting (`secondary_org_unit`), `R` and `A` sit in competing hierarchy branches, or `Consulted (C)` roles span multiple external units.
+- **Centralization Index**: Percentage of internal DACI `Approver (A)` roles concentrated in `corporate_hub` or `shared_services_hub` tiers.
+- **Delegation of Authority (DoA) Escalation Depth**: Steps whose `approval_threshold_usd` exceeds the Accountable role's topology-adjusted effective limit (`approval_limit_usd * default_approval_limit_multiplier`), requiring hierarchy hops up `parent_unit` chains.
+- **IT-to-Operating-Model Alignment**: Automated flagging of structural mismatches between IT asset `deployment_scope` (`centralized_hub`, `federated_spoke`, `hybrid`) and the consuming organizational units.
+
+Compiled reports and Mermaid org-topology graphs are generated in `index/<profile>/diagram_org_analysis.md`, `index/<profile>/diagram_org_topology.mmd`, and the interactive **🏢 Org Topology** tab in `value_chain_visualizer.html`.

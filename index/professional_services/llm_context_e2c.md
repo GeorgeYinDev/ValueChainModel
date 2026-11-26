@@ -206,3 +206,13 @@ Encompasses the operational revenue cycle of professional services engagements, 
 - **Automation Pipeline**: 52% baseline automated workflow from approved timesheets to draft ERP invoices.
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `matrix` (Owning Unit: `org_commercial_matrix_pods`)
+- **Governance Rationale**: Matrixed engagement pods feed into GBS project billing.
+- **Cross-Unit Handoffs**: `2` (66.7% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `6` steps (85.7%)
+- **Centralization Index (Hub DACI Approvals)**: `14.3%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `20.0%`

@@ -269,3 +269,13 @@ Encompasses the complete customer commercial lifecycle from quote capture and cr
 5. `o2c_005_cash_collection_reconciliation`
 ---
 
+
+## Organizational Operating Model Context
+- **Active Org Archetype**: `hybrid` (Hybrid Operating Model (GBS Core + Federated/Matrix Edge))
+- **Lifecycle Governance Mode**: `federated` (Owning Unit: `org_regional_ops_spokes`)
+- **Governance Rationale**: Regional fulfillment spokes paired with GBS billing and HQ credit policy.
+- **Cross-Unit Handoffs**: `3` (75.0% of internal flow edges)
+- **Matrix Dual-Reporting Tension**: `2` steps (40.0%)
+- **Centralization Index (Hub DACI Approvals)**: `60.0%`
+- **Delegation Escalations**: `0` (0 hierarchy hops)
+- **Single-Point Hub Exposure**: `60.0%`

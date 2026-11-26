@@ -1,0 +1,138 @@
+{
+  "org_model_id": "top_down",
+  "name": "Top-Down Centralized Hierarchy",
+  "archetype_type": "top_down",
+  "version": "1.0.0",
+  "description": "Strict command-and-control hierarchy with centralized corporate approvals, standardized shared functions, low unit execution cost via economies of scale, high vertical escalation latency, and 100% single-point blast radius.",
+  "org_units": [
+    {
+      "id": "org_corp_hq",
+      "name": "Corporate HQ & Executive Governance",
+      "tier": "corporate_hub",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "Executive oversight, corporate controllership, chief risk/credit/compliance officers, and internal audit."
+    },
+    {
+      "id": "org_central_finance",
+      "name": "Centralized Finance & Accounting",
+      "tier": "shared_services_hub",
+      "decision_autonomy": "low",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 0.4,
+      "unit_count": 1,
+      "description": "Centralized AP, AR, GL accounting, payroll processing, revenue cycle billing, and treasury settlement."
+    },
+    {
+      "id": "org_central_procurement_hr",
+      "name": "Centralized Procurement & Human Resources",
+      "tier": "functional_dept",
+      "decision_autonomy": "low",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 0.5,
+      "unit_count": 1,
+      "description": "Single corporate sourcing, category management, talent acquisition, compensation, and HR operations."
+    },
+    {
+      "id": "org_central_commercial",
+      "name": "Centralized Commercial & Client Intake",
+      "tier": "functional_dept",
+      "decision_autonomy": "low",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 0.4,
+      "unit_count": 1,
+      "description": "Centralized sales operations, deal desk, commercial banking origination, and patient access intake."
+    },
+    {
+      "id": "org_central_operations",
+      "name": "Centralized Operations & Delivery",
+      "tier": "functional_dept",
+      "decision_autonomy": "low",
+      "parent_unit": "org_corp_hq",
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 0.3,
+      "unit_count": 1,
+      "description": "Centrally scheduled manufacturing, warehouse dispatch, clinical delivery, consulting delivery, and loan servicing."
+    },
+    {
+      "id": "org_external_partners",
+      "name": "External Counterparties & Clients",
+      "tier": "external",
+      "decision_autonomy": "high",
+      "parent_unit": null,
+      "dotted_line_unit": null,
+      "default_approval_limit_multiplier": 1.0,
+      "unit_count": 1,
+      "description": "External customers, suppliers, vendors, and patients interacting across enterprise boundaries."
+    }
+  ],
+  "role_unit_mappings": {
+    "explicit": {
+      "role_finance_controller": { "org_unit": "org_corp_hq" },
+      "role_internal_auditor": { "org_unit": "org_corp_hq" },
+      "role_chief_credit_officer": { "org_unit": "org_corp_hq" },
+      "role_bsa_compliance_officer": { "org_unit": "org_corp_hq" },
+      "role_compliance_officer": { "org_unit": "org_corp_hq" },
+      "role_credit_manager": { "org_unit": "org_corp_hq" },
+      "role_rcm_director": { "org_unit": "org_corp_hq" },
+      "role_practice_director": { "org_unit": "org_corp_hq" },
+      "role_customer": { "org_unit": "org_external_partners" },
+      "role_supplier": { "org_unit": "org_external_partners" },
+      "role_patient": { "org_unit": "org_external_partners" }
+    },
+    "department_rules": [
+      { "keywords": ["external", "client", "vendor", "patient"], "org_unit": "org_external_partners" },
+      { "keywords": ["audit", "compliance", "chief", "controller", "executive", "risk"], "org_unit": "org_corp_hq" },
+      { "keywords": ["finance", "accounting", "payable", "billing", "treasury", "payroll", "rcm", "revenue cycle", "coding", "consolidation"], "org_unit": "org_central_finance" },
+      { "keywords": ["procurement", "sourcing", "human resources", "hr", "talent", "compensation"], "org_unit": "org_central_procurement_hr" },
+      { "keywords": ["sales", "commercial", "account", "access", "relationship", "intake"], "org_unit": "org_central_commercial" },
+      { "keywords": ["manufacturing", "plant", "warehouse", "supply", "inventory", "quality", "clinical", "nursing", "physician", "delivery", "consulting", "lending", "loan", "servicing", "underwriting", "kyc", "aml"], "org_unit": "org_central_operations" }
+    ],
+    "default_unit": "org_central_operations"
+  },
+  "lifecycle_governance": {
+    "S2P": { "mode": "centralized", "owning_unit": "org_central_procurement_hr", "rationale": "Centralized spend control and HQ PO approval." },
+    "R2R": { "mode": "centralized", "owning_unit": "org_corp_hq", "rationale": "Single corporate chart of accounts and central close." },
+    "H2R": { "mode": "centralized", "owning_unit": "org_central_procurement_hr", "rationale": "Uniform global HR policy and central headcount approval." },
+    "O2C": { "mode": "centralized", "owning_unit": "org_central_commercial", "rationale": "Centralized pricing, credit holds, and order orchestration." },
+    "P2M": { "mode": "centralized", "owning_unit": "org_central_operations", "rationale": "HQ master production scheduling across facilities." },
+    "L2C": { "mode": "centralized", "owning_unit": "org_central_commercial", "rationale": "Centralized deal desk and corporate SOW sign-off." },
+    "E2C": { "mode": "centralized", "owning_unit": "org_central_operations", "rationale": "Central resource allocation and corporate milestone billing." },
+    "P2D": { "mode": "centralized", "owning_unit": "org_central_operations", "rationale": "Standardized system-wide clinical protocols and scheduling." },
+    "RCM": { "mode": "centralized", "owning_unit": "org_central_finance", "rationale": "Centralized hospital business office and clearinghouse." },
+    "C2A": { "mode": "centralized", "owning_unit": "org_corp_hq", "rationale": "Centralized KYC/AML compliance utility." },
+    "L2S": { "mode": "centralized", "owning_unit": "org_corp_hq", "rationale": "Centralized credit committee and treasury disbursement." }
+  },
+  "asset_scope_expectations": {
+    "asset_erp_system": "centralized_hub",
+    "asset_financial_consolidation_system": "centralized_hub",
+    "asset_eprocurement_portal": "centralized_hub",
+    "asset_payment_gateway": "centralized_hub",
+    "asset_hcm_platform": "centralized_hub",
+    "asset_payroll_engine": "centralized_hub",
+    "asset_crm_system": "centralized_hub",
+    "asset_core_banking_platform": "centralized_hub",
+    "asset_aml_kyc_screening_engine": "centralized_hub",
+    "asset_loan_origination_system": "centralized_hub",
+    "asset_rcm_clearinghouse": "centralized_hub",
+    "asset_ehr_system": "centralized_hub",
+    "asset_psa_system": "centralized_hub",
+    "asset_aps_planner": "centralized_hub",
+    "asset_mes_system": "federated_spoke",
+    "asset_wms_system": "federated_spoke",
+    "asset_pacs_lis_system": "federated_spoke"
+  },
+  "structural_parameters": {
+    "cross_unit_handoff_hours": 1.5,
+    "dotted_line_coordination_hours": 0.0,
+    "escalation_hop_hours": 6.0,
+    "coordination_cost_per_handoff_usd": 8.0,
+    "replicated_unit_cost_factor": 0.92
+  }
+}

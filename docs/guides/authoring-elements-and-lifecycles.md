@@ -110,6 +110,9 @@ id: role_practice_director
 type: role
 name: "Practice Director"
 department: "Practice Leadership"
+reports_to: null
+org_unit: null           # Optional explicit org_unit override (otherwise resolved via active org_models/*.json)
+secondary_org_unit: null # Optional Matrix dotted-line org_unit
 approval_limit_usd: 250000.0
 ---
 
@@ -145,6 +148,8 @@ parent_asset_id: asset_erp_system
 status: operational
 sla_uptime_percent: 99.9
 capacity_max_tps: 500
+deployment_scope: hybrid # Optional: [centralized_hub, federated_spoke, hybrid]
+owner_org_unit: null     # Optional owning org unit ID
 ---
 
 # Enterprise Asset: Professional Services Automation Platform
